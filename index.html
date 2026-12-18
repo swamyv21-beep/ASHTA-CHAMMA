@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SwamiVerse Presents: అష్ట చెమ్మా (Ashta Chamma)</title>
-  <!-- PeerJS for Zero-Server Cross-Network Multiplayer -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" defer></script>
   <style>
     :root {
@@ -68,7 +66,7 @@
       border-radius: var(--radius);
       padding: 10px 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .brand {
@@ -162,6 +160,27 @@
       font-size: 0.82rem;
     }
 
+    /* Live Persistent Network Banner */
+    .net-live-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1.5px solid var(--chalk-dim);
+      background: rgba(42, 23, 13, 0.95);
+    }
+
+    .net-live-bar.show { display: flex; }
+    .net-live-bar.ok   { border-color: #66bb6a; background: rgba(46, 125, 50, 0.22); }
+    .net-live-bar.warn { border-color: var(--gold); background: rgba(245, 194, 91, 0.18); color: var(--gold); }
+    .net-live-bar.err  { border-color: #ff8a80; background: rgba(229, 57, 53, 0.24); color: #ffcdd2; }
+
     .screen { display: none; }
     .screen.active { display: block; }
 
@@ -172,6 +191,21 @@
       padding: clamp(14px, 2vw, 22px);
       box-shadow: var(--shadow);
     }
+
+    .resume-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+      background: rgba(245, 194, 91, 0.14);
+      margin-bottom: 14px;
+    }
+
+    .resume-strip.show { display: flex; }
 
     /* Setup & Online Grids */
     .setup-grid {
@@ -345,7 +379,6 @@
       .game-layout { grid-template-columns: 1fr; }
     }
 
-    /* Mud-Floor + Muggu Board */
     .board-stage {
       background:
         radial-gradient(circle at 12px 12px, rgba(251, 247, 236, 0.45) 1.6px, transparent 2px) 0 0 / 24px 24px,
@@ -549,7 +582,6 @@
       pointer-events: none;
     }
 
-    /* Tokens */
     .cell-tokens {
       position: relative;
       z-index: 4;
@@ -661,6 +693,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .turn-left {
@@ -954,7 +987,7 @@
         <div>
           <div class="brand-kicker">SwamiVerse Presents</div>
           <h1>అష్ట చెమ్మా • ASHTA CHAMMA</h1>
-          <p>మట్టి నేల &amp; ముగ్గు పిండి • Online (All Networks), Local &amp; AI</p>
+          <p>మట్టి నేల &amp; ముగ్గు పిండి • Auto-Save &amp; Auto-Rejoin (All Networks)</p>
         </div>
       </div>
       <div class="nav-actions">
@@ -967,6 +1000,27 @@
         <button class="btn btn-sm btn-primary" id="btnRestart" style="display:none;">↻ రీస్టార్ట్</button>
       </div>
     </header>
+
+    <!-- PERSISTENT LIVE NETWORK STATUS BAR (NEVER CLOSES GAME ON NETWORK DROP) -->
+    <div class="net-live-bar" id="netLiveBar" role="status" aria-live="polite">
+      <span id="netLiveText">🟢 Connected</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="btnHostBotTakeover" style="display:none;">🤖 Bot Play Offline Turn</button>
+        <button class="btn btn-sm btn-primary" id="btnManualReconnect" style="display:none;">🔄 Reconnect Now</button>
+      </div>
+    </div>
+
+    <!-- AUTO-SAVE / AUTO-REJOIN BANNER -->
+    <div class="resume-strip" id="resumeStrip">
+      <div>
+        <strong style="color:var(--gold);" id="resumeTitle">💾 సేవ్ చేసిన ఆట ఉంది! (Saved Match Found)</strong>
+        <div style="font-size:0.82rem;color:var(--chalk-soft);" id="resumeDesc"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" id="btnResumeSaved">▶ కొనసాగించు / Resume</button>
+        <button class="btn btn-sm btn-danger" id="btnDiscardSaved">✕ Discard</button>
+      </div>
+    </div>
 
     <!-- SCREEN 1: LOCAL SETUP -->
     <section id="screen-setup" class="screen active">
@@ -1001,13 +1055,13 @@
             <button class="btn btn-primary" id="btnStartMatch" style="min-height:48px;font-size:1rem;">▶ ఆట ప్రారంభించు / Start Local</button>
             <button class="btn" id="btnQuick2P">⚔️ 2 Players (Opposite)</button>
             <button class="btn" id="btnQuickSolo">🤖 1P vs 3 Bots</button>
-            <button class="btn" id="btnOpenOnlineFromSetup" style="border-color:var(--gold);color:var(--gold);">🌐 Play Online (All Networks)</button>
+            <button class="btn" id="btnOpenOnlineFromSetup" style="border-color:var(--gold);color:var(--gold);">🌐 Play Online</button>
           </div>
           <p id="setupErr" style="color:#ff8a80;font-weight:700;font-size:0.85rem;margin-bottom:0;"></p>
         </div>
 
         <div class="card">
-          <h2 style="margin-top:0;color:var(--gold);">3. భౌతిక &amp; కాయిన్స్ నియమాలు • Physics &amp; Rules</h2>
+          <h2 style="margin-top:0;color:var(--gold);">3. భౌతిక &amp; సేవింగ్ నియమాలు • Physics &amp; Rules</h2>
 
           <div class="rule-toggle">
             <div>
@@ -1020,6 +1074,14 @@
               <option value="brass">ఇత్తడి పళ్లెం (Brass • High)</option>
             </select>
           </div>
+
+          <label class="rule-toggle">
+            <div>
+              <strong>ఆటో-సేవ్ &amp; ఆటో-రీజాయిన్ (Auto-Save &amp; Auto-Rejoin)</strong>
+              <div style="font-size:0.78rem;color:var(--chalk-soft);">నెట్‌వర్క్ ఆఫ్ అయి మళ్ళీ వచ్చినా ఆట ఆటోమేటిక్‌గా కొనసాగుతుంది.</div>
+            </div>
+            <input type="checkbox" id="optAutoRejoin" checked />
+          </label>
 
           <label class="rule-toggle">
             <div>
@@ -1047,27 +1109,20 @@
               <tr><td>అష్ట (8)</td><td>4 కాయిన్స్</td><td>8 కాయిన్స్ (అన్నీ)</td></tr>
             </tbody>
           </table>
-
-          <div class="rules-section" style="margin-bottom:0;">
-            <ul>
-              <li><strong>ప్రతి బాక్స్ టచ్:</strong> కాయిన్లు మార్గంలోని ప్రతి గడిని ఒక్కొక్కటిగా తాకుతూ ముందుకు వెళ్తాయి.</li>
-              <li><strong>వరుసగా 3 సార్లు నియమం:</strong> ఒకే టర్న్‌లో వరుసగా ఒకే స్పెషల్ నెంబర్ (1, 4, లేదా 8) 3 సార్లు పడితే ఆ టర్న్ మిస్ అవుతుంది.</li>
-            </ul>
-          </div>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 2: ONLINE MULTIPLAYER (ALL NETWORKS) -->
+    <!-- SCREEN 2: ONLINE MULTIPLAYER (ALL NETWORKS + AUTO REJOIN) -->
     <section id="screen-online" class="screen">
       <div class="setup-grid">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <h2 style="margin:0;color:var(--gold);">🌐 ఆన్‌లైన్ మల్టీప్లేయర్ • All Networks</h2>
-            <span class="net-badge" id="netStatusBadge">⚪ Ready (STUN + TURN Relay)</span>
+            <span class="net-badge" id="netStatusBadge">⚪ Ready (Auto-Rejoin ON)</span>
           </div>
           <p style="font-size:0.84rem;color:var(--chalk-soft);margin-top:0;">
-            Wi-Fi, Jio/Airtel 4G/5G, లేదా వేర్వేరు నగరాల నుండి ఎటువంటి సర్వర్ లేకుండా రూమ్ కోడ్ ద్వారా ఆడండి.
+            నెట్‌వర్క్ ఒకవేళ మధ్యలో ఆఫ్ అయినా ఆట బోర్డ్ అలాగే ఉంటుంది; నెట్‌వర్క్ మళ్ళీ రాగానే ఆటోమేటిక్‌గా కనెక్ట్ అవుతుంది!
           </p>
 
           <div style="display:grid;grid-template-columns:1fr 44px 175px;gap:8px;align-items:center;margin-bottom:12px;">
@@ -1084,15 +1139,22 @@
             </div>
           </div>
 
+          <label class="rule-toggle">
+            <div>
+              <strong>ఆటో-రీజాయిన్ (Auto-Rejoin on Network Restore)</strong>
+              <div style="font-size:0.76rem;color:var(--chalk-soft);">డిస్కనెక్ట్ అయినా గేమ్ సేవ్‌లో ఉండి ఆటోమేటిక్‌గా మళ్ళీ జాయిన్ అవుతుంది.</div>
+            </div>
+            <input type="checkbox" id="netAutoRejoinOpt" checked />
+          </label>
+
           <details style="margin-top:10px;font-size:0.82rem;color:var(--chalk-soft);">
-            <summary style="cursor:pointer;color:var(--gold);font-weight:700;">⚙ Advanced Network Settings (Custom TURN / Strict Firewalls)</summary>
+            <summary style="cursor:pointer;color:var(--gold);font-weight:700;">⚙ Advanced Network Settings (Custom TURN)</summary>
             <div style="margin-top:8px;display:grid;gap:6px;">
               <input type="text" id="customTurnUrl" placeholder="Optional TURN URL (e.g. turn:your-turn.com:3478)" />
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
                 <input type="text" id="customTurnUser" placeholder="TURN Username" />
                 <input type="text" id="customTurnPass" placeholder="TURN Credential" />
               </div>
-              <p style="margin:0;font-size:0.75rem;">Built-in Google STUN + OpenRelay TURN (ports 80 &amp; 443) are already enabled automatically.</p>
             </div>
           </details>
 
@@ -1217,16 +1279,16 @@
   <div class="modal-backdrop" id="modalRules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="rulesTitle">📜 ప్రాథమిక, కాయిన్స్, Physics &amp; Online నియమాలు</h2>
+        <h2 id="rulesTitle">📜 ప్రాథమిక, కాయిన్స్, Physics &amp; Auto-Rejoin నియమాలు</h2>
         <button class="btn btn-sm" id="btnCloseRules">✕ Close</button>
       </div>
 
       <div class="rules-section">
-        <h3>1. భౌతిక &amp; ఆన్‌లైన్ నియమాలు (Physics &amp; Online Rules)</h3>
+        <h3>1. ఆటో-సేవ్ &amp; ఆన్‌లైన్ నియమాలు (Auto-Save &amp; Auto-Rejoin)</h3>
         <ul>
-          <li><strong>ఆన్‌లైన్ మల్టీప్లేయర్ (All Networks):</strong> PeerJS WebRTC + Google STUN + OpenRelay TURN (ports 80/443) ద్వారా Wi-Fi మరియు 4G/5G మొబైల్ నెట్‌వర్క్స్‌లోనూ రూమ్ కోడ్ ద్వారా ఆడవచ్చు.</li>
-          <li><strong>ప్రతి బాక్స్ టచ్:</strong> కాయిన్లు మార్గంలోని ప్రతి గడిని ఒక్కొక్కటిగా తాకుతూ పారాబొలిక్ ఆర్క్‌లో కదులుతాయి.</li>
-          <li><strong>2 ఆటగాళ్ల ఎదురెదురు బాక్సులు:</strong> ఇద్దరే ఆడితే ఆటోమేటిక్‌గా ఎదురెదురు బాక్సుల్లో (Top vs Bottom లేదా Left vs Right) ఆడతారు.</li>
+          <li><strong>నెట్‌వర్క్ ఆఫ్ అయినా గేమ్ ఆగదు:</strong> Wi-Fi / 4G/5G మధ్యలో కట్ అయినా బోర్డ్ అలాగే ఉంటుంది; నెట్‌వర్క్ రాగానే ఆటోమేటిక్‌గా మళ్ళీ జాయిన్ అయి గేమ్ సింక్ అవుతుంది.</li>
+          <li><strong>గేమ్ సేవ్:</strong> ప్రతి టర్న్ ఆటోమేటిక్‌గా సేవ్ అవుతుంది; పేజీ రీఫ్రెష్ అయినా <em>Resume</em> నొక్కి కొనసాగించవచ్చు.</li>
+          <li><strong>ప్రతి బాక్స్ టచ్ &amp; 2P ఎదురెదురు బాక్సులు:</strong> కాయిన్లు ప్రతి గడిని తాకుతూ కదులుతాయి; ఇద్దరు ఆడితే ఎదురెదురు బాక్సుల్లో ఆడతారు.</li>
         </ul>
       </div>
 
@@ -1338,8 +1400,13 @@
       const TOKEN_KEYS = Object.keys(TOKENS);
 
       /* =========================================================
-         2. CONSTANTS, ROUTES & SURFACES
+         2. CONSTANTS, ROUTES & STORAGE KEYS
          ========================================================= */
+      const LOCAL_SAVE_KEY = "swamiverse_ac_local_save_v2";
+      const ONLINE_SAVE_KEY = "swamiverse_ac_online_save_v2";
+      const CLIENT_TOKEN_KEY = "swamiverse_ac_client_token_v2";
+      const LB_KEY = "swamiverse_ashta_chamma_lb_v1";
+
       const SEATS = {
         red:    { id: "red",    te: "ఎరుపు",   en: "Red",    color: "#e53935", pocketId: "pocket-red" },
         yellow: { id: "yellow", te: "పసుపు",   en: "Yellow", color: "#fdd835", pocketId: "pocket-yellow" },
@@ -1407,6 +1474,18 @@
         4: { steps: 4, te: "చెమ్మ",         en: "Chemma", special: true, extraTurn: true  },
         0: { steps: 8, te: "అష్ట",          en: "Ashta",  special: true, extraTurn: true  }
       };
+
+      function safeReadJSON(key) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
+        catch { return null; }
+      }
+
+      function safeWriteJSON(key, val) {
+        try {
+          if (val === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, JSON.stringify(val));
+        } catch {}
+      }
 
       /* =========================================================
          3. CRYPTO RANDOM & WEB AUDIO SOUND FX
@@ -1681,19 +1760,8 @@
       /* =========================================================
          5. LEADERBOARD
          ========================================================= */
-      const LB_KEY = "swamiverse_ashta_chamma_lb_v1";
-
-      function getLeaderboard() {
-        try { const raw = localStorage.getItem(LB_KEY); return raw ? JSON.parse(raw) : {}; }
-        catch { return {}; }
-      }
-
-      function saveLeaderboard(lb) {
-        try { localStorage.setItem(LB_KEY, JSON.stringify(lb)); } catch {}
-      }
-
       function recordMatchToLeaderboard(st) {
-        const lb = getLeaderboard();
+        const lb = safeReadJSON(LB_KEY) || {};
         st.activeOrder.forEach(pid => {
           const p = st.players[pid];
           const key = p.name.trim().toLowerCase();
@@ -1703,11 +1771,11 @@
           lb[key].cuts += p.cuts;
           if (st.winnerId === pid) lb[key].wins += 1;
         });
-        saveLeaderboard(lb);
+        safeWriteJSON(LB_KEY, lb);
       }
 
       function renderLeaderboard() {
-        const lb = Object.values(getLeaderboard()).sort((a, b) => (b.wins - a.wins) || (b.cuts - a.cuts));
+        const lb = Object.values(safeReadJSON(LB_KEY) || {}).sort((a, b) => (b.wins - a.wins) || (b.cuts - a.cuts));
         const box = document.getElementById("lbContent");
         if (lb.length === 0) {
           box.innerHTML = `<p style="color:var(--chalk-soft);">ఇంకా మ్యాచ్‌లు రికార్డ్ కాలేదు. ఆట పూర్తి చేసిన తర్వాత ఇక్కడ రికార్డులు కనిపిస్తాయి.</p>`;
@@ -1733,7 +1801,7 @@
       }
 
       /* =========================================================
-         6. GAME ENGINE (LOCAL & ONLINE SYNC)
+         6. GAME ENGINE & PERSISTENCE (AUTO-SAVE)
          ========================================================= */
       let chosenSize = 5;
       const setupDraft = {
@@ -1758,6 +1826,16 @@
         cancelAnimationFrame(hopRafId);
         isAnimating = false;
         trailCellKey = null;
+      }
+
+      function persistActiveGame() {
+        if (!state) return;
+        if (state.mode === "local") {
+          if (state.phase === "ended") safeWriteJSON(LOCAL_SAVE_KEY, null);
+          else safeWriteJSON(LOCAL_SAVE_KEY, state);
+        } else if (state.mode === "online") {
+          saveOnlineSession();
+        }
       }
 
       function createMatchState(customDraft = null, customSize = null, mode = "local") {
@@ -1785,7 +1863,7 @@
             boardSlot: bSlot,
             name: (d.name || "").trim() || SEATS[sid].en,
             token: d.token || "chinta",
-            mode: d.mode, // "human" | "bot"
+            mode: d.mode,
             hasCaptured: false,
             cuts: 0,
             coins: Array.from({ length: modeCfg.coinsPerPlayer }, (_, idx) => ({
@@ -1802,7 +1880,7 @@
         const oppMsg = activeOrder.length === 2 ? " (ఇద్దరు ఆటగాళ్లు • ఎదురెదురు బాక్సులు)" : "";
 
         return {
-          mode, // "local" | "online"
+          mode,
           size,
           surface: document.getElementById("optPhysicsSurface").value,
           captureGate: document.getElementById("optCaptureGate").checked,
@@ -2013,6 +2091,7 @@
             if (state.lastThrow.extraTurn || hits.length > 0) state.phase = "await_throw";
             else advanceTurn();
             isAnimating = false;
+            persistActiveGame();
             renderGame();
             if (onDone) onDone();
           }
@@ -2102,6 +2181,7 @@
                 Sound.win();
                 recordMatchToLeaderboard(state);
                 isAnimating = false;
+                persistActiveGame();
                 renderGame();
                 if (onDone) onDone();
                 return;
@@ -2120,6 +2200,7 @@
             else advanceTurn();
 
             isAnimating = false;
+            persistActiveGame();
             renderGame();
             if (hits.length) flashCellClass(move.destKey, "cut-shockwave", 560);
             if (onDone) onDone();
@@ -2155,18 +2236,68 @@
       }
 
       /* =========================================================
-         7. ONLINE P2P MULTIPLAYER (ALL NETWORKS VIA PEERJS + TURN)
+         7. ONLINE MULTIPLAYER + KEEP-ALIVE + AUTO-REJOIN
          ========================================================= */
+      let persistentToken = safeReadJSON(CLIENT_TOKEN_KEY);
+      if (!persistentToken) {
+        persistentToken = "sv-" + Math.random().toString(36).slice(2, 12);
+        safeWriteJSON(CLIENT_TOKEN_KEY, persistentToken);
+      }
+
       const Net = {
         peer: null,
         isHost: false,
         roomCode: null,
         mySeatId: null,
-        myToken: sessionStorage.getItem("ac_net_token") || ("t-" + Math.random().toString(36).slice(2, 10)),
-        conns: new Map(), // Host: seatId -> DataConnection; Guest: "host" -> DataConnection
-        lobbySlots: {} // seatId -> { seatId, name, token, playerToken, isHost, connected }
+        myToken: persistentToken,
+        connected: false,
+        userLeftExplicitly: false,
+        reconnectAttempts: 0,
+        reconnectTimer: null,
+        heartbeatTimer: null,
+        lastHostPong: Date.now(),
+        conns: new Map(), // Host: seatId -> conn; Guest: "host" -> conn
+        lobbySlots: {}    // seatId -> { seatId, name, token, playerToken, isHost, connected, lastSeen }
       };
-      sessionStorage.setItem("ac_net_token", Net.myToken);
+
+      function isAutoRejoinEnabled() {
+        return el("netAutoRejoinOpt").checked && el("optAutoRejoin").checked;
+      }
+
+      function saveOnlineSession() {
+        if (!Net.roomCode || Net.userLeftExplicitly) return;
+        safeWriteJSON(ONLINE_SAVE_KEY, {
+          isHost: Net.isHost,
+          roomCode: Net.roomCode,
+          mySeatId: Net.mySeatId,
+          name: el("netPlayerName").value.trim() || "Player",
+          token: el("netPlayerToken").value,
+          lobbySlots: Net.lobbySlots,
+          state: (state && state.mode === "online") ? state : null,
+          savedAt: Date.now()
+        });
+      }
+
+      function clearOnlineSession() {
+        safeWriteJSON(ONLINE_SAVE_KEY, null);
+      }
+
+      function updateLiveNetBar(kind, text, showReconnectBtn = false) {
+        const bar = el("netLiveBar");
+        if (!Net.roomCode && !(state && state.mode === "online")) {
+          bar.className = "net-live-bar";
+          return;
+        }
+        bar.className = `net-live-bar show ${kind}`;
+        el("netLiveText").textContent = text;
+        el("btnManualReconnect").style.display = showReconnectBtn ? "inline-flex" : "none";
+
+        // Host Bot Takeover if it's a disconnected guest's turn
+        const showTakeover = Net.isHost && state && state.mode === "online" && state.phase !== "ended" &&
+          curPlayer().mode === "human" && curPlayer().id !== Net.mySeatId &&
+          Net.lobbySlots[curPlayer().id] && !Net.lobbySlots[curPlayer().id].connected;
+        el("btnHostBotTakeover").style.display = showTakeover ? "inline-flex" : "none";
+      }
 
       function buildIceConfig() {
         const servers = [
@@ -2198,7 +2329,14 @@
 
       function setNetBadge(txt) { el("netStatusBadge").textContent = txt; }
 
-      function destroyNet() {
+      function stopNetTimers() {
+        clearTimeout(Net.reconnectTimer);
+        clearInterval(Net.heartbeatTimer);
+      }
+
+      function leaveOnlineRoomCleanly() {
+        Net.userLeftExplicitly = true;
+        stopNetTimers();
         try {
           Net.conns.forEach(c => c.close());
           Net.conns.clear();
@@ -2208,51 +2346,157 @@
         Net.isHost = false;
         Net.roomCode = null;
         Net.mySeatId = null;
+        Net.connected = false;
         Net.lobbySlots = {};
-        setNetBadge("⚪ Ready (STUN + TURN Relay)");
+        clearOnlineSession();
+        setNetBadge("⚪ Ready (Auto-Rejoin ON)");
+        updateLiveNetBar("", "");
         renderOnlineLobby();
       }
 
       function hostBroadcast(msg) {
         Net.conns.forEach(conn => {
-          if (conn && conn.open) conn.send(msg);
+          if (conn && conn.open) {
+            try { conn.send(msg); } catch {}
+          }
         });
       }
 
       function guestSend(msg) {
         const c = Net.conns.get("host");
-        if (c && c.open) c.send(msg);
+        if (c && c.open) {
+          try { c.send(msg); return true; } catch { return false; }
+        }
+        return false;
       }
 
-      function createOnlineRoom() {
-        if (typeof Peer === "undefined") {
-          el("netErr").textContent = "PeerJS library did not load. Check internet connection for Online mode.";
+      function startHeartbeat() {
+        clearInterval(Net.heartbeatTimer);
+        Net.lastHostPong = Date.now();
+        Net.heartbeatTimer = setInterval(() => {
+          if (!Net.roomCode || Net.userLeftExplicitly) return;
+
+          if (!navigator.onLine) {
+            handleNetworkLost("ఇంటర్నెట్ ఆఫ్ అయింది — నెట్‌వర్క్ రాగానే ఆటో-రీజాయిన్ అవుతుంది (Game Saved)");
+            return;
+          }
+
+          if (Net.isHost) {
+            const now = Date.now();
+            let changed = false;
+            Object.values(Net.lobbySlots).forEach(slot => {
+              if (!slot.isHost && slot.connected && slot.lastSeen && (now - slot.lastSeen > 10000)) {
+                slot.connected = false;
+                changed = true;
+              }
+            });
+            if (changed) {
+              hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
+              renderOnlineLobby();
+              if (state && state.mode === "online") renderGame();
+            }
+            hostBroadcast({ type: "PING", ts: now });
+          } else {
+            if (Net.connected) {
+              if (Date.now() - Net.lastHostPong > 9500) {
+                handleNetworkLost("కనెక్షన్ మిస్ అయింది — ఆటోమేటిక్‌గా తిరిగి కనెక్ట్ అవుతోంది...");
+              } else {
+                guestSend({ type: "PING", ts: Date.now() });
+              }
+            }
+          }
+        }, 3000);
+      }
+
+      function handleNetworkLost(reasonText) {
+        if (Net.userLeftExplicitly || !Net.roomCode) return;
+        Net.connected = false;
+        setNetBadge("🟡 Reconnecting...");
+        updateLiveNetBar("warn", `🟡 ${reasonText}`, true);
+        if (state && state.mode === "online") renderGame();
+        scheduleAutoRejoin();
+      }
+
+      function scheduleAutoRejoin() {
+        if (Net.userLeftExplicitly || !Net.roomCode || !isAutoRejoinEnabled()) return;
+        clearTimeout(Net.reconnectTimer);
+        const delayMs = Math.min(6000, 1500 + Net.reconnectAttempts * 1000);
+        Net.reconnectTimer = setTimeout(() => {
+          attemptReconnectNow();
+        }, delayMs);
+      }
+
+      function attemptReconnectNow() {
+        if (Net.userLeftExplicitly || !Net.roomCode) return;
+        if (!navigator.onLine) {
+          updateLiveNetBar("warn", "🟡 ఇంటర్నెట్ ఆఫ్‌లో ఉంది — ఆన్ అయిన వెంటనే కనెక్ట్ అవుతుంది (Game Saved)", true);
+          scheduleAutoRejoin();
           return;
         }
-        destroyNet();
-        el("netErr").textContent = "";
-        const code = genRoomCode();
+        Net.reconnectAttempts += 1;
+        updateLiveNetBar("warn", `🟡 మళ్ళీ కనెక్ట్ అవుతోంది... (Attempt #${Net.reconnectAttempts})`, true);
+
+        if (Net.isHost) {
+          // Host recovery: keep state intact, reconnect PeerJS signaling with exact room ID!
+          if (Net.peer && !Net.peer.destroyed) {
+            if (Net.peer.disconnected) {
+              try { Net.peer.reconnect(); return; } catch {}
+            } else {
+              // Peer signaling is open; guests will reconnect to us!
+              Net.connected = true;
+              Net.reconnectAttempts = 0;
+              setNetBadge("🟢 Room Live (All Networks)");
+              updateLiveNetBar("ok", `🟢 మళ్ళీ కనెక్ట్ అయింది! Room ${Net.roomCode}`, false);
+              return;
+            }
+          }
+          openHostPeer(Net.roomCode, true);
+        } else {
+          // Guest recovery: reconnect to Host room
+          connectGuestPeer(Net.roomCode, true);
+        }
+      }
+
+      function openHostPeer(code, isResume = false) {
+        if (typeof Peer === "undefined") {
+          el("netErr").textContent = "PeerJS library did not load. Check internet connection.";
+          return;
+        }
+        clearTimeout(Net.reconnectTimer);
+        try { if (Net.peer) Net.peer.destroy(); } catch {}
+
+        Net.userLeftExplicitly = false;
         Net.isHost = true;
         Net.roomCode = code;
         Net.mySeatId = "red";
-        setNetBadge("🟡 Creating Room...");
+        setNetBadge(isResume ? "🟡 Restoring Room..." : "🟡 Creating Room...");
 
         const peer = new Peer(`swamiverse-ac-${code}`, { debug: 1, config: buildIceConfig() });
         Net.peer = peer;
 
         peer.on("open", () => {
+          Net.connected = true;
+          Net.reconnectAttempts = 0;
           setNetBadge("🟢 Room Live (All Networks)");
-          Net.lobbySlots = {
-            red: {
-              seatId: "red",
-              name: el("netPlayerName").value.trim() || "Host",
-              token: el("netPlayerToken").value,
-              playerToken: Net.myToken,
-              isHost: true,
-              connected: true
-            }
-          };
+          if (!isResume || !Net.lobbySlots.red) {
+            Net.lobbySlots = {
+              red: {
+                seatId: "red",
+                name: el("netPlayerName").value.trim() || "Host",
+                token: el("netPlayerToken").value,
+                playerToken: Net.myToken,
+                isHost: true,
+                connected: true,
+                lastSeen: Date.now()
+              }
+            };
+          } else {
+            Net.lobbySlots.red.connected = true;
+          }
+          saveOnlineSession();
+          startHeartbeat();
           renderOnlineLobby();
+          updateLiveNetBar("ok", `🟢 Online Room ${Net.roomCode} • ${isResume ? "Restored & Ready!" : "Live"}`, false);
         });
 
         peer.on("connection", conn => {
@@ -2262,8 +2506,9 @@
               if (Net.conns.get(sid) === conn) {
                 slot.connected = false;
                 if (state && state.mode === "online") {
-                  logMsg(`⚠️ ${slot.name} disconnected. Waiting for reconnect...`);
+                  logMsg(`⚠️ ${slot.name} నెట్‌వర్క్ కట్ అయింది — తిరిగి కనెక్ట్ కోసం వేచి చూస్తోంది.`);
                   renderGame();
+                  updateLiveNetBar("warn", `🟡 ${slot.name} reconnecting... (Game stays active)`, false);
                 }
                 hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
                 renderOnlineLobby();
@@ -2272,29 +2517,42 @@
           });
         });
 
+        peer.on("disconnected", () => {
+          if (!Net.userLeftExplicitly) {
+            handleNetworkLost("సిగ్నలింగ్ డిస్కనెక్ట్ అయింది — తిరిగి కనెక్ట్ అవుతోంది...");
+          }
+        });
+
         peer.on("error", err => {
-          if (err.type === "unavailable-id") {
-            createOnlineRoom();
+          if (err.type === "unavailable-id" && !isResume) {
+            openHostPeer(genRoomCode(), false);
           } else {
-            el("netErr").textContent = `Network Error: ${err.message || err.type}`;
-            setNetBadge("🔴 Error");
+            setNetBadge("🔴 Network Issue");
+            if (isResume || (state && state.mode === "online")) {
+              handleNetworkLost(`నెట్‌వర్క్ సమస్య (${err.type}) — మళ్ళీ ప్రయత్నిస్తోంది...`);
+            } else {
+              el("netErr").textContent = `Network Error: ${err.message || err.type}`;
+            }
           }
         });
       }
 
-      function joinOnlineRoom(code) {
+      function connectGuestPeer(code, isResume = false) {
         if (typeof Peer === "undefined") {
           el("netErr").textContent = "PeerJS library did not load. Check internet connection.";
           return;
         }
-        if (code.length < 4) {
-          el("netErr").textContent = "Enter a valid 6-character Room Code.";
-          return;
-        }
-        destroyNet();
-        el("netErr").textContent = "";
+        clearTimeout(Net.reconnectTimer);
+        try {
+          Net.conns.forEach(c => c.close());
+          Net.conns.clear();
+          if (Net.peer) Net.peer.destroy();
+        } catch {}
+
+        Net.userLeftExplicitly = false;
         Net.isHost = false;
         Net.roomCode = code;
+        Net.connected = false;
         setNetBadge("🟡 Connecting via STUN/TURN...");
 
         const peer = new Peer(undefined, { debug: 1, config: buildIceConfig() });
@@ -2305,6 +2563,9 @@
           Net.conns.set("host", conn);
 
           conn.on("open", () => {
+            Net.connected = true;
+            Net.reconnectAttempts = 0;
+            Net.lastHostPong = Date.now();
             setNetBadge("🟢 Connected to Host");
             conn.send({
               type: "HELLO",
@@ -2312,39 +2573,75 @@
               token: el("netPlayerToken").value,
               playerToken: Net.myToken
             });
+            startHeartbeat();
           });
 
           conn.on("data", data => handleGuestReceived(data));
           conn.on("close", () => {
-            setNetBadge("🔴 Disconnected from Host");
-            el("netErr").textContent = "Host disconnected or left the room.";
+            if (!Net.userLeftExplicitly) {
+              handleNetworkLost("Host తో కనెక్షన్ కట్ అయింది — ఆటోమేటిక్‌గా మళ్ళీ జాయిన్ అవుతోంది...");
+            }
           });
-          conn.on("error", err => {
-            el("netErr").textContent = `Connection failed: ${err.message || err}`;
+          conn.on("error", () => {
+            if (!Net.userLeftExplicitly) handleNetworkLost("నెట్‌వర్క్ కనెక్షన్ లోపం — మళ్ళీ కనెక్ట్ అవుతోంది...");
           });
         });
 
+        peer.on("disconnected", () => {
+          if (!Net.userLeftExplicitly) handleNetworkLost("నెట్‌వర్క్ కట్ అయింది — ఆటోమేటిక్‌గా కనెక్ట్ అవుతోంది...");
+        });
+
         peer.on("error", err => {
-          el("netErr").textContent = `Could not reach room ${code}: ${err.message || err.type}`;
-          setNetBadge("🔴 Error");
+          if (isResume || (state && state.mode === "online")) {
+            handleNetworkLost(`రూమ్ ${code} కోసం మళ్ళీ ప్రయత్నిస్తోంది...`);
+          } else {
+            el("netErr").textContent = `Could not reach room ${code}: ${err.message || err.type}`;
+            setNetBadge("🔴 Error");
+          }
         });
       }
 
       function handleHostReceived(conn, msg) {
         if (!msg || !msg.type) return;
 
+        if (msg.type === "PING") {
+          for (const [sid, c] of Net.conns.entries()) {
+            if (c === conn && Net.lobbySlots[sid]) {
+              Net.lobbySlots[sid].lastSeen = Date.now();
+              if (!Net.lobbySlots[sid].connected) {
+                Net.lobbySlots[sid].connected = true;
+                hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
+                renderOnlineLobby();
+              }
+            }
+          }
+          try { conn.send({ type: "PONG", ts: msg.ts }); } catch {}
+          return;
+        }
+
         if (msg.type === "HELLO") {
-          // Reconnect check
           let existingSlot = Object.values(Net.lobbySlots).find(s => s.playerToken === msg.playerToken);
           if (existingSlot) {
             existingSlot.connected = true;
+            existingSlot.lastSeen = Date.now();
             existingSlot.name = String(msg.name || existingSlot.name).slice(0, 16);
             existingSlot.token = TOKENS[msg.token] ? msg.token : existingSlot.token;
             Net.conns.set(existingSlot.seatId, conn);
+
+            // Sync player's live name/token if match is ongoing
+            if (state && state.mode === "online" && state.players[existingSlot.seatId]) {
+              state.players[existingSlot.seatId].name = existingSlot.name;
+              state.players[existingSlot.seatId].token = existingSlot.token;
+              logMsg(`🟢 ${existingSlot.name} తిరిగి జాయిన్ అయ్యారు! (Rejoined)`);
+              saveOnlineSession();
+              renderGame();
+            }
+
             conn.send({ type: "WELCOME", seatId: existingSlot.seatId, roomCode: Net.roomCode, slots: Net.lobbySlots });
             hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
             if (state && state.mode === "online") {
               conn.send({ type: "STATE_SYNC", state });
+              updateLiveNetBar("ok", `🟢 ${existingSlot.name} మళ్ళీ కనెక్ట్ అయ్యారు!`, false);
             }
             renderOnlineLobby();
             return;
@@ -2367,16 +2664,17 @@
             token: TOKENS[msg.token] ? msg.token : "rallu",
             playerToken: msg.playerToken,
             isHost: false,
-            connected: true
+            connected: true,
+            lastSeen: Date.now()
           };
           Net.conns.set(freeSeat, conn);
+          saveOnlineSession();
           conn.send({ type: "WELCOME", seatId: freeSeat, roomCode: Net.roomCode, slots: Net.lobbySlots });
           hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
           renderOnlineLobby();
           return;
         }
 
-        // Gameplay Actions from Guest -> Host Authoritative Validation
         if (!state || state.mode !== "online" || isAnimating || state.phase === "ended") return;
         const senderSeat = [...Net.conns.entries()].find(([, c]) => c === conn)?.[0];
         if (!senderSeat || curPlayer().id !== senderSeat) return;
@@ -2393,6 +2691,16 @@
       function handleGuestReceived(msg) {
         if (!msg || !msg.type) return;
 
+        if (msg.type === "PING") {
+          Net.lastHostPong = Date.now();
+          guestSend({ type: "PONG", ts: msg.ts });
+          return;
+        }
+        if (msg.type === "PONG") {
+          Net.lastHostPong = Date.now();
+          return;
+        }
+
         if (msg.type === "ERR") {
           el("netErr").textContent = msg.message;
           return;
@@ -2402,13 +2710,18 @@
           Net.mySeatId = msg.seatId;
           Net.roomCode = msg.roomCode;
           Net.lobbySlots = msg.slots;
+          Net.connected = true;
+          saveOnlineSession();
           renderOnlineLobby();
+          updateLiveNetBar("ok", `🟢 Connected to Room ${Net.roomCode} (${SEATS[Net.mySeatId].te})`, false);
           return;
         }
 
         if (msg.type === "LOBBY_SYNC") {
           Net.lobbySlots = msg.slots;
+          saveOnlineSession();
           renderOnlineLobby();
+          if (state && state.mode === "online") renderGame();
           return;
         }
 
@@ -2417,10 +2730,12 @@
           selectedCoinId = null;
           el("modalWinner").classList.remove("open");
           state = msg.state;
+          saveOnlineSession();
           buildMugguGrid();
           showScreen("game");
           el("cowrieArena").className = `cowrie-arena ${SURFACES[state.surface].css}`;
           ensureCowrieNodes(state.lastThrow?.shells || [1, 0, 1, 0]);
+          updateLiveNetBar("ok", `🟢 Synced • Room ${Net.roomCode}`, false);
           renderGame();
           return;
         }
@@ -2431,6 +2746,7 @@
           runCowriePhysicsThrow(state.surface, () => {
             isAnimating = false;
             state = msg.nextState;
+            saveOnlineSession();
             renderGame();
           }, msg.shells);
           return;
@@ -2439,6 +2755,7 @@
         if (msg.type === "NET_RELEASE") {
           playReleaseAnimation(() => {
             state = msg.nextState;
+            saveOnlineSession();
             renderGame();
           });
           return;
@@ -2447,6 +2764,7 @@
         if (msg.type === "NET_MOVE") {
           playMoveAnimation(msg.coinId, () => {
             state = msg.nextState;
+            saveOnlineSession();
             renderGame();
           });
         }
@@ -2477,18 +2795,19 @@
         selectedCoinId = null;
         el("modalWinner").classList.remove("open");
         state = createMatchState(draft, size, "online");
+        saveOnlineSession();
         buildMugguGrid();
         showScreen("game");
         el("cowrieArena").className = `cowrie-arena ${SURFACES[state.surface].css}`;
         ensureCowrieNodes([1, 0, 1, 0]);
         renderGame();
         hostBroadcast({ type: "START_MATCH", state });
+        updateLiveNetBar("ok", `🟢 Room ${Net.roomCode} • Match Live`, false);
         scheduleBot();
       }
 
       function hostRunOnlineThrow() {
         const shells = secureShells();
-        // Compute next state snapshot for guests cleanly
         const simCopy = JSON.parse(JSON.stringify(state));
         const prevState = state;
         state = simCopy;
@@ -2503,6 +2822,7 @@
         runCowriePhysicsThrow(state.surface, () => {
           isAnimating = false;
           state = nextState;
+          saveOnlineSession();
           const legal = getLegalActions();
           if (state.phase === "await_move" && legal.canRelease === 0 && legal.moves.length === 1 && curPlayer().id === Net.mySeatId) {
             selectedCoinId = legal.moves[0].coinId;
@@ -2513,14 +2833,10 @@
       }
 
       function hostRunOnlineRelease() {
-        isAnimating = true;
-        // Precompute authoritative nextState? Even simpler: play animation locally, then sync state snapshot!
-        // Guests receive NET_RELEASE immediately so animations happen simultaneously!
         const simCopy = JSON.parse(JSON.stringify(state));
         const prev = state;
         state = simCopy;
         const p = curPlayer();
-        const cfg = curModeCfg();
         const routes = curRoutes();
         const legal = getLegalActions();
         const homeCoins = p.coins.filter(c => c.status === "home");
@@ -2538,6 +2854,7 @@
         hostBroadcast({ type: "NET_RELEASE", nextState });
         playReleaseAnimation(() => {
           state = nextState;
+          saveOnlineSession();
           renderGame();
           scheduleBot();
         });
@@ -2559,6 +2876,7 @@
             state.winnerId = p.id;
             state.phase = "ended";
             logMsg(`🏆 ${p.name} అన్ని కాయిన్లతో గెలిచారు!`);
+            recordMatchToLeaderboard(state);
           }
         } else {
           logMsg(`➜ ${p.name} #${coin.num}: ${move.seq.length} గడులు తాకుతూ ముందుకు వెళ్ళింది.`);
@@ -2575,6 +2893,7 @@
         hostBroadcast({ type: "NET_MOVE", coinId, nextState });
         playMoveAnimation(coinId, () => {
           state = nextState;
+          saveOnlineSession();
           renderGame();
           scheduleBot();
         });
@@ -2601,7 +2920,7 @@
               <div>
                 <strong>${esc(s.name)} (${SEATS[s.seatId].te})</strong>
                 <div style="font-size:0.75rem;color:var(--chalk-soft);">
-                  ${TOKENS[s.token].te} • ${s.connected ? "🟢 Connected" : "🔴 Disconnected"} ${s.isHost ? "• Host" : ""}
+                  ${TOKENS[s.token].te} • ${s.connected ? "🟢 Connected" : "🟡 Reconnecting..."} ${s.isHost ? "• Host" : ""}
                 </div>
               </div>
             </div>
@@ -2615,12 +2934,67 @@
       }
 
       /* =========================================================
-         8. UI & CONTROLLER ACTIONS
+         8. SAVED GAME RESUME / AUTO-REJOIN ON LOAD
+         ========================================================= */
+      function refreshResumeStrip() {
+        const strip = el("resumeStrip");
+        const savedOnline = safeReadJSON(ONLINE_SAVE_KEY);
+        const savedLocal = safeReadJSON(LOCAL_SAVE_KEY);
+
+        if (savedOnline && savedOnline.roomCode && !Net.roomCode) {
+          strip.classList.add("show");
+          el("resumeTitle").textContent = `🌐 ఆన్‌లైన్ రూమ్ సేవ్ అయి ఉంది: ${savedOnline.roomCode}`;
+          el("resumeDesc").textContent = savedOnline.state
+            ? `${savedOnline.isHost ? "Host" : "Guest"} • Turn #${savedOnline.state.turnNumber} • మళ్ళీ జాయిన్ అవ్వడానికి Resume నొక్కండి.`
+            : `Room ${savedOnline.roomCode} (${savedOnline.isHost ? "Host" : "Guest"}) లాబీకి తిరిగి వెళ్లండి.`;
+          strip.dataset.resumeKind = "online";
+          return;
+        }
+
+        if (savedLocal && savedLocal.phase !== "ended" && !state) {
+          strip.classList.add("show");
+          el("resumeTitle").textContent = "💾 సేవ్ చేసిన లోకల్ ఆట ఉంది (Saved Match)";
+          el("resumeDesc").textContent = `${MODES[savedLocal.size].labelTe} • Turn #${savedLocal.turnNumber}`;
+          strip.dataset.resumeKind = "local";
+          return;
+        }
+
+        strip.classList.remove("show");
+      }
+
+      function resumeSavedOnlineSession(saved) {
+        el("netPlayerName").value = saved.name || "Player";
+        if (TOKENS[saved.token]) {
+          el("netPlayerToken").value = saved.token;
+          el("netTokenPreview").innerHTML = TOKENS[saved.token].svg();
+        }
+        Net.lobbySlots = saved.lobbySlots || {};
+        Net.mySeatId = saved.mySeatId;
+
+        if (saved.state) {
+          state = saved.state;
+          buildMugguGrid();
+          showScreen("game");
+          el("cowrieArena").className = `cowrie-arena ${SURFACES[state.surface].css}`;
+          ensureCowrieNodes(state.lastThrow?.shells || [1, 0, 1, 0]);
+          renderGame();
+        } else {
+          showScreen("online");
+        }
+
+        if (saved.isHost) openHostPeer(saved.roomCode, true);
+        else connectGuestPeer(saved.roomCode, true);
+        el("resumeStrip").classList.remove("show");
+      }
+
+      /* =========================================================
+         9. UI & CONTROLLER ACTIONS
          ========================================================= */
       function canLocalHumanAct() {
         if (isAnimating || !state || state.phase === "ended") return false;
         const p = curPlayer();
         if (state.mode === "online") {
+          if (!Net.isHost && !Net.connected) return false;
           return p.mode === "human" && p.id === Net.mySeatId;
         }
         return p.mode === "human";
@@ -2629,7 +3003,7 @@
       function scheduleBot() {
         clearTimeout(botTimer);
         if (!state || isAnimating || state.phase === "ended") return;
-        if (state.mode === "online" && !Net.isHost) return; // Only Host drives AI Bots online
+        if (state.mode === "online" && !Net.isHost) return;
         const p = curPlayer();
         if (p.mode !== "bot") return;
 
@@ -2662,6 +3036,7 @@
         runCowriePhysicsThrow(state.surface, shells => {
           isAnimating = false;
           applyThrow(shells);
+          persistActiveGame();
           const legal = getLegalActions();
           if (state.phase === "await_move" && legal.canRelease === 0 && legal.moves.length === 1 && curPlayer().mode === "human") {
             selectedCoinId = legal.moves[0].coinId;
@@ -2833,7 +3208,9 @@
         el("turnPlayerTitle").textContent = `${p.name} (${SEATS[p.id].te})`;
         el("modeTag").textContent = `${cfg.labelTe} • ${state.mode === "online" ? `Online (${Net.roomCode})` : `${cfg.coinsPerPlayer} కాయిన్స్`}`;
 
-        if (isAnimating && state.phase === "await_throw") {
+        if (state.mode === "online" && !Net.isHost && !Net.connected) {
+          el("turnSubText").textContent = "నెట్‌వర్క్ కనెక్ట్ అయ్యాక ఆడవచ్చు...";
+        } else if (isAnimating && state.phase === "await_throw") {
           el("turnSubText").textContent = "గవ్వలు బౌన్స్ అవుతున్నాయి...";
         } else if (isAnimating) {
           el("turnSubText").textContent = "కాయిన్ ప్రతి గడిని తాకుతూ వెళ్తోంది...";
@@ -2964,11 +3341,14 @@
           const po = state.players[pid];
           const homeN = po.coins.filter(c => c.status === "home").length;
           const finN = po.coins.filter(c => c.status === "finished").length;
+          const netSlot = state.mode === "online" ? Net.lobbySlots[pid] : null;
+          const netDot = netSlot ? (netSlot.connected ? "🟢" : "🟡") : "";
+
           const tile = document.createElement("div");
           tile.className = `score-tile ${pid === p.id && state.phase !== "ended" ? "active" : ""}`;
           tile.innerHTML = `
             <div class="score-head">
-              <span style="color:${SEATS[pid].color}">${esc(po.name)} ${(state.mode === "online" && pid === Net.mySeatId) ? "(You)" : ""}</span>
+              <span style="color:${SEATS[pid].color}">${netDot} ${esc(po.name)} ${(state.mode === "online" && pid === Net.mySeatId) ? "(You)" : ""}</span>
               <span>${finN}/${cfg.coinsPerPlayer} ★</span>
             </div>
             <div class="score-meta">
@@ -2981,6 +3361,13 @@
 
         el("logBox").innerHTML = state.logs.map(l => `<div class="log-line">${esc(l)}</div>`).join("");
 
+        // Update Host Bot Takeover button visibility if needed
+        if (state.mode === "online" && Net.connected) {
+          const offlineTurn = Net.isHost && state.phase !== "ended" && p.mode === "human" &&
+            p.id !== Net.mySeatId && Net.lobbySlots[p.id] && !Net.lobbySlots[p.id].connected;
+          el("btnHostBotTakeover").style.display = offlineTurn ? "inline-flex" : "none";
+        }
+
         if (!isAnimating && state.phase === "ended" && state.winnerId) {
           const winP = state.players[state.winnerId];
           el("winTitle").textContent = `🏆 ${winP.name} గెలిచారు!`;
@@ -2991,7 +3378,7 @@
       }
 
       /* =========================================================
-         9. INTERACTIONS & EVENTS
+         10. INTERACTIONS & EVENTS
          ========================================================= */
       function onCoinTap(coinId) {
         if (!canLocalHumanAct() || state.phase !== "await_move") return;
@@ -3052,6 +3439,7 @@
         selectedCoinId = null;
         el("modalWinner").classList.remove("open");
         state = createMatchState(setupDraft, chosenSize, "local");
+        persistActiveGame();
         buildMugguGrid();
         showScreen("game");
         el("cowrieArena").className = `cowrie-arena ${SURFACES[state.surface].css}`;
@@ -3060,7 +3448,68 @@
         scheduleBot();
       }
 
-      /* Setup bindings */
+      /* Browser Online/Offline Listeners for Seamless Auto-Rejoin */
+      window.addEventListener("offline", () => {
+        if (Net.roomCode && !Net.userLeftExplicitly) {
+          handleNetworkLost("ఇంటర్నెట్ ఆఫ్ అయింది — ఆట సేవ్ చేయబడింది. నెట్‌వర్క్ రాగానే ఆటో-రీజాయిన్ అవుతుంది!");
+        }
+      });
+
+      window.addEventListener("online", () => {
+        if (Net.roomCode && !Net.userLeftExplicitly && isAutoRejoinEnabled()) {
+          Net.reconnectAttempts = 0;
+          attemptReconnectNow();
+        }
+      });
+
+      el("btnManualReconnect").addEventListener("click", () => {
+        Net.reconnectAttempts = 0;
+        attemptReconnectNow();
+      });
+
+      el("btnHostBotTakeover").addEventListener("click", () => {
+        if (!Net.isHost || !state || state.mode !== "online" || isAnimating || state.phase === "ended") return;
+        const p = curPlayer();
+        if (p.mode !== "human" || p.id === Net.mySeatId) return;
+        if (state.phase === "await_throw") {
+          hostRunOnlineThrow();
+        } else if (state.phase === "await_move") {
+          const act = chooseBotAction();
+          if (!act) return;
+          if (act.kind === "release") hostRunOnlineRelease();
+          else hostRunOnlineMove(act.coinId);
+        }
+      });
+
+      el("btnResumeSaved").addEventListener("click", () => {
+        const kind = el("resumeStrip").dataset.resumeKind;
+        if (kind === "online") {
+          const savedOnline = safeReadJSON(ONLINE_SAVE_KEY);
+          if (savedOnline) resumeSavedOnlineSession(savedOnline);
+        } else if (kind === "local") {
+          const savedLocal = safeReadJSON(LOCAL_SAVE_KEY);
+          if (savedLocal) {
+            stopAllTimers();
+            state = savedLocal;
+            buildMugguGrid();
+            showScreen("game");
+            el("cowrieArena").className = `cowrie-arena ${SURFACES[state.surface].css}`;
+            ensureCowrieNodes(state.lastThrow?.shells || [1, 0, 1, 0]);
+            el("resumeStrip").classList.remove("show");
+            renderGame();
+            scheduleBot();
+          }
+        }
+      });
+
+      el("btnDiscardSaved").addEventListener("click", () => {
+        const kind = el("resumeStrip").dataset.resumeKind;
+        if (kind === "online") clearOnlineSession();
+        else safeWriteJSON(LOCAL_SAVE_KEY, null);
+        refreshResumeStrip();
+      });
+
+      /* Setup & Nav bindings */
       el("modeBtn5").addEventListener("click", () => {
         chosenSize = 5;
         el("modeBtn5").classList.add("selected");
@@ -3097,6 +3546,7 @@
         stopAllTimers();
         renderSetupRows();
         showScreen("setup");
+        refreshResumeStrip();
       });
 
       el("btnNavOnline").addEventListener("click", () => showScreen("online"));
@@ -3145,7 +3595,7 @@
       el("btnCloseLb").addEventListener("click", () => el("modalLeaderboard").classList.remove("open"));
       el("btnClearLb").addEventListener("click", () => {
         if (confirm("లీడర్‌బోర్డ్ రికార్డులన్నీ తొలగించాలా? (Clear leaderboard?)")) {
-          saveLeaderboard({});
+          safeWriteJSON(LB_KEY, {});
           renderLeaderboard();
         }
       });
@@ -3168,10 +3618,14 @@
         });
       }
 
-      el("btnCreateOnlineRoom").addEventListener("click", createOnlineRoom);
-      el("btnJoinOnlineRoom").addEventListener("click", () => joinOnlineRoom(el("netJoinCode").value.trim().toUpperCase()));
+      el("btnCreateOnlineRoom").addEventListener("click", () => openHostPeer(genRoomCode(), false));
+      el("btnJoinOnlineRoom").addEventListener("click", () => {
+        const code = el("netJoinCode").value.trim().toUpperCase();
+        if (code.length < 4) { el("netErr").textContent = "Enter a valid Room Code."; return; }
+        connectGuestPeer(code, false);
+      });
       el("btnStartOnlineMatch").addEventListener("click", startOnlineMatchAsHost);
-      el("btnLeaveOnlineRoom").addEventListener("click", destroyNet);
+      el("btnLeaveOnlineRoom").addEventListener("click", leaveOnlineRoomCleanly);
       el("netFillBots").addEventListener("change", renderOnlineLobby);
 
       el("btnCopyRoomCode").addEventListener("click", () => {
@@ -3201,15 +3655,25 @@
         }
       });
 
-      /* Auto-open Online screen if ?room=XXXXXX is in URL */
+      /* Initialize & Check Auto-Save / Auto-Rejoin */
       populateNetTokenSelect();
       renderSetupRows();
       ensureCowrieNodes([1, 0, 1, 0]);
+      refreshResumeStrip();
 
       const urlRoom = new URLSearchParams(window.location.search).get("room");
       if (urlRoom) {
         el("netJoinCode").value = urlRoom.toUpperCase().slice(0, 6);
         showScreen("online");
+      } else {
+        // Automatically offer or resume online session if Auto-Rejoin is ON and recent (< 2 hours)
+        const savedOnline = safeReadJSON(ONLINE_SAVE_KEY);
+        if (savedOnline && savedOnline.roomCode && (Date.now() - (savedOnline.savedAt || 0) < 2 * 60 * 60 * 1000)) {
+          if (isAutoRejoinEnabled() && savedOnline.state && savedOnline.state.phase !== "ended") {
+            // Auto-rejoin straight back into active online match on refresh!
+            window.addEventListener("load", () => resumeSavedOnlineSession(savedOnline));
+          }
+        }
       }
     })();
   </script>
