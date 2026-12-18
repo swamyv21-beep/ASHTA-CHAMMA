@@ -1,9 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SwamiVerse Presents: అష్ట చెమ్మా (Ashta Chamma)</title>
+  <!-- PeerJS for Zero-Server Cross-Network Multiplayer -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" defer></script>
   <style>
     :root {
       --mud-deep: #382012;
@@ -170,7 +173,7 @@
       box-shadow: var(--shadow);
     }
 
-    /* Setup Screen */
+    /* Setup & Online Grids */
     .setup-grid {
       display: grid;
       grid-template-columns: 1.2fr 1fr;
@@ -303,6 +306,32 @@
       flex-shrink: 0;
     }
 
+    .room-code-box {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      text-align: center;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(245, 194, 91, 0.14);
+      border: 2px dashed var(--gold);
+      color: var(--gold);
+      margin: 10px 0;
+      user-select: all;
+    }
+
+    .net-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--chalk-dim);
+    }
+
     /* Game Workspace */
     .game-layout {
       display: grid;
@@ -388,7 +417,6 @@
       50% { box-shadow: 0 0 0 7px rgba(245, 194, 91, 0.25); }
     }
 
-    /* Muggu Chalk Boxes */
     .muggu-grid {
       display: grid;
       width: 100%;
@@ -472,7 +500,6 @@
       box-shadow: inset 0 0 0 3px #ff8a80 !important;
     }
 
-    /* Visual flash on every box touched step-by-step */
     .cell.step-trail {
       background: rgba(245, 194, 91, 0.28) !important;
       box-shadow: inset 0 0 0 2.5px var(--gold) !important;
@@ -927,20 +954,21 @@
         <div>
           <div class="brand-kicker">SwamiVerse Presents</div>
           <h1>అష్ట చెమ్మా • ASHTA CHAMMA</h1>
-          <p>మట్టి నేల &amp; ముగ్గు పిండి గడులు • Real Physics Engine | Mobile, Laptop &amp; TV</p>
+          <p>మట్టి నేల &amp; ముగ్గు పిండి • Online (All Networks), Local &amp; AI</p>
         </div>
       </div>
       <div class="nav-actions">
-        <button class="btn btn-sm" id="btnNavSetup">⚙ సెటప్ / Setup</button>
+        <button class="btn btn-sm" id="btnNavSetup">⚙ లోకల్ సెటప్</button>
+        <button class="btn btn-sm btn-primary" id="btnNavOnline">🌐 ఆన్‌లైన్ / Online</button>
         <button class="btn btn-sm" id="btnNavBoard" style="display:none;">🎲 బోర్డు / Board</button>
         <button class="btn btn-sm" id="btnLeaderboard">🏆 లీడర్‌బోర్డ్</button>
-        <button class="btn btn-sm" id="btnRules">📜 నియమాలు &amp; Physics</button>
+        <button class="btn btn-sm" id="btnRules">📜 నియమాలు</button>
         <button class="btn btn-sm" id="btnSound">🔊 ON</button>
         <button class="btn btn-sm btn-primary" id="btnRestart" style="display:none;">↻ రీస్టార్ట్</button>
       </div>
     </header>
 
-    <!-- SCREEN 1: SETUP -->
+    <!-- SCREEN 1: LOCAL SETUP -->
     <section id="screen-setup" class="screen active">
       <div class="setup-grid">
         <div class="card">
@@ -964,15 +992,16 @@
 
           <h2 style="margin:14px 0 8px;color:var(--gold);">2. ఆటగాళ్ల పేర్లు &amp; కాయిన్స్ • Names &amp; Real Tokens</h2>
           <p style="font-size:0.82rem;color:var(--chalk-soft);margin-top:0;">
-            పేరు మార్చండి మరియు మీకు ఇష్టమైన కాయిన్ ఎంచుకోండి. <strong>ఇద్దరే ఆడితే ఆటోమేటిక్‌గా ఎదురెదురు బాక్సుల్లో (Opposite Boxes) ఆడతారు!</strong>
+            పేరు మార్చండి మరియు మీకు ఇష్టమైన కాయిన్ ఎంచుకోండి. <strong>ఇద్దరే ఆడితే ఎదురెదురు బాక్సుల్లో (Opposite Boxes) ఆడతారు!</strong>
           </p>
           <div id="playerSetupRows"></div>
           <div class="opp-note" id="oppNote">⚔️ 2 Players Active: ఇద్దరూ ఎదురెదురు బాక్సుల్లో (Opposite Boxes) ఆడతారు!</div>
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-            <button class="btn btn-primary" id="btnStartMatch" style="min-height:48px;font-size:1rem;">▶ ఆట ప్రారంభించు / Start Game</button>
+            <button class="btn btn-primary" id="btnStartMatch" style="min-height:48px;font-size:1rem;">▶ ఆట ప్రారంభించు / Start Local</button>
             <button class="btn" id="btnQuick2P">⚔️ 2 Players (Opposite)</button>
-            <button class="btn" id="btnQuickSolo">🤖 1 Player vs 3 AI Bots</button>
+            <button class="btn" id="btnQuickSolo">🤖 1P vs 3 Bots</button>
+            <button class="btn" id="btnOpenOnlineFromSetup" style="border-color:var(--gold);color:var(--gold);">🌐 Play Online (All Networks)</button>
           </div>
           <p id="setupErr" style="color:#ff8a80;font-weight:700;font-size:0.85rem;margin-bottom:0;"></p>
         </div>
@@ -1022,7 +1051,6 @@
           <div class="rules-section" style="margin-bottom:0;">
             <ul>
               <li><strong>ప్రతి బాక్స్ టచ్:</strong> కాయిన్లు మార్గంలోని ప్రతి గడిని ఒక్కొక్కటిగా తాకుతూ ముందుకు వెళ్తాయి.</li>
-              <li><strong>ఇద్దరు ఆటగాళ్లు:</strong> ఇద్దరే ఆడితే ఎదురెదురు బాక్సుల్లో (Opposite Boxes) ఆడతారు.</li>
               <li><strong>వరుసగా 3 సార్లు నియమం:</strong> ఒకే టర్న్‌లో వరుసగా ఒకే స్పెషల్ నెంబర్ (1, 4, లేదా 8) 3 సార్లు పడితే ఆ టర్న్ మిస్ అవుతుంది.</li>
             </ul>
           </div>
@@ -1030,7 +1058,86 @@
       </div>
     </section>
 
-    <!-- SCREEN 2: GAME BOARD -->
+    <!-- SCREEN 2: ONLINE MULTIPLAYER (ALL NETWORKS) -->
+    <section id="screen-online" class="screen">
+      <div class="setup-grid">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <h2 style="margin:0;color:var(--gold);">🌐 ఆన్‌లైన్ మల్టీప్లేయర్ • All Networks</h2>
+            <span class="net-badge" id="netStatusBadge">⚪ Ready (STUN + TURN Relay)</span>
+          </div>
+          <p style="font-size:0.84rem;color:var(--chalk-soft);margin-top:0;">
+            Wi-Fi, Jio/Airtel 4G/5G, లేదా వేర్వేరు నగరాల నుండి ఎటువంటి సర్వర్ లేకుండా రూమ్ కోడ్ ద్వారా ఆడండి.
+          </p>
+
+          <div style="display:grid;grid-template-columns:1fr 44px 175px;gap:8px;align-items:center;margin-bottom:12px;">
+            <input type="text" id="netPlayerName" value="Swami Player" maxlength="16" placeholder="Your Name" aria-label="Your online name" />
+            <div class="setup-token-preview" id="netTokenPreview" style="border-color:var(--gold);"></div>
+            <select id="netPlayerToken" aria-label="Your online token"></select>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="btn btn-primary" id="btnCreateOnlineRoom">＋ కొత్త రూమ్ క్రియేట్ / Create Room</button>
+            <div style="display:flex;gap:6px;flex:1;min-width:210px;">
+              <input type="text" id="netJoinCode" placeholder="CODE (e.g. K7M9P2)" maxlength="6" style="text-transform:uppercase;letter-spacing:0.12em;font-weight:800;" />
+              <button class="btn" id="btnJoinOnlineRoom">Join</button>
+            </div>
+          </div>
+
+          <details style="margin-top:10px;font-size:0.82rem;color:var(--chalk-soft);">
+            <summary style="cursor:pointer;color:var(--gold);font-weight:700;">⚙ Advanced Network Settings (Custom TURN / Strict Firewalls)</summary>
+            <div style="margin-top:8px;display:grid;gap:6px;">
+              <input type="text" id="customTurnUrl" placeholder="Optional TURN URL (e.g. turn:your-turn.com:3478)" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <input type="text" id="customTurnUser" placeholder="TURN Username" />
+                <input type="text" id="customTurnPass" placeholder="TURN Credential" />
+              </div>
+              <p style="margin:0;font-size:0.75rem;">Built-in Google STUN + OpenRelay TURN (ports 80 &amp; 443) are already enabled automatically.</p>
+            </div>
+          </details>
+
+          <p id="netErr" style="color:#ff8a80;font-weight:700;font-size:0.85rem;margin-bottom:0;"></p>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--gold);">రూమ్ లాబీ • Room Lobby</h2>
+          <div id="lobbyEmpty" style="color:var(--chalk-soft);font-size:0.9rem;">
+            కొత్త రూమ్ క్రియేట్ చేయండి లేదా మీ ఫ్రెండ్ పంపిన 6-అక్షరాల రూమ్ కోడ్ ఎంటర్ చేసి Join నొక్కండి.
+          </div>
+
+          <div id="lobbyActive" style="display:none;">
+            <div class="room-code-box" id="lobbyRoomCode">------</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">
+              <button class="btn btn-sm" id="btnCopyRoomCode">📋 Copy Code</button>
+              <button class="btn btn-sm" id="btnCopyInviteLink">🔗 Copy Invite Link</button>
+            </div>
+
+            <div id="lobbyHostOpts" style="display:none;margin-bottom:10px;">
+              <div class="rule-toggle">
+                <span><strong>Board Mode</strong></span>
+                <select id="netBoardSize" style="width:180px;">
+                  <option value="5">5×5 (4 Coins)</option>
+                  <option value="7">7×7 (8 Coins)</option>
+                </select>
+              </div>
+              <label class="rule-toggle">
+                <span><strong>Fill empty seats with AI Bots</strong> (for 4-player match)</span>
+                <input type="checkbox" id="netFillBots" />
+              </label>
+            </div>
+
+            <div id="lobbyRoster" style="margin-bottom:12px;"></div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnStartOnlineMatch" style="display:none;flex:1;">▶ ఆట ప్రారంభించు / Start Online Match</button>
+              <button class="btn btn-danger btn-sm" id="btnLeaveOnlineRoom">Leave Room</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: GAME BOARD -->
     <section id="screen-game" class="screen">
       <div class="game-layout">
         <div class="board-stage">
@@ -1106,20 +1213,20 @@
     </div>
   </div>
 
-  <!-- MODAL: BASIC, PIECE & PHYSICS RULES -->
+  <!-- MODAL: RULES -->
   <div class="modal-backdrop" id="modalRules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="rulesTitle">📜 ప్రాథమిక, కాయిన్స్ &amp; Physics నియమాలు</h2>
+        <h2 id="rulesTitle">📜 ప్రాథమిక, కాయిన్స్, Physics &amp; Online నియమాలు</h2>
         <button class="btn btn-sm" id="btnCloseRules">✕ Close</button>
       </div>
 
       <div class="rules-section">
-        <h3>1. భౌతిక &amp; కదలిక నియమాలు (Physics &amp; Box-by-Box Rules)</h3>
+        <h3>1. భౌతిక &amp; ఆన్‌లైన్ నియమాలు (Physics &amp; Online Rules)</h3>
         <ul>
+          <li><strong>ఆన్‌లైన్ మల్టీప్లేయర్ (All Networks):</strong> PeerJS WebRTC + Google STUN + OpenRelay TURN (ports 80/443) ద్వారా Wi-Fi మరియు 4G/5G మొబైల్ నెట్‌వర్క్స్‌లోనూ రూమ్ కోడ్ ద్వారా ఆడవచ్చు.</li>
           <li><strong>ప్రతి బాక్స్ టచ్:</strong> కాయిన్లు మార్గంలోని ప్రతి గడిని ఒక్కొక్కటిగా తాకుతూ పారాబొలిక్ ఆర్క్‌లో కదులుతాయి.</li>
           <li><strong>2 ఆటగాళ్ల ఎదురెదురు బాక్సులు:</strong> ఇద్దరే ఆడితే ఆటోమేటిక్‌గా ఎదురెదురు బాక్సుల్లో (Top vs Bottom లేదా Left vs Right) ఆడతారు.</li>
-          <li><strong>గవ్వల Physics:</strong> 4 గవ్వలు గురుత్వాకర్షణ, బౌన్స్, ఢీకొనే శక్తి మరియు ఉపరితల ఘర్షణతో అసలు సంఖ్యను నిర్ణయిస్తాయి.</li>
         </ul>
       </div>
 
@@ -1231,7 +1338,7 @@
       const TOKEN_KEYS = Object.keys(TOKENS);
 
       /* =========================================================
-         2. PLAYERS, BOARD SLOTS (OPPOSITE SUPPORT) & ROUTES
+         2. CONSTANTS, ROUTES & SURFACES
          ========================================================= */
       const SEATS = {
         red:    { id: "red",    te: "ఎరుపు",   en: "Red",    color: "#e53935", pocketId: "pocket-red" },
@@ -1302,8 +1409,17 @@
       };
 
       /* =========================================================
-         3. WEB AUDIO SOUND FX
+         3. CRYPTO RANDOM & WEB AUDIO SOUND FX
          ========================================================= */
+      function secureShells() {
+        if (window.crypto && crypto.getRandomValues) {
+          const arr = new Uint8Array(4);
+          crypto.getRandomValues(arr);
+          return Array.from(arr, b => (b & 1));
+        }
+        return [0, 1, 2, 3].map(() => (Math.random() < 0.5 ? 1 : 0));
+      }
+
       const Sound = (() => {
         let ctx = null;
         let enabled = true;
@@ -1399,7 +1515,7 @@
         });
       }
 
-      function runCowriePhysicsThrow(surfaceKey, onSettled) {
+      function runCowriePhysicsThrow(surfaceKey, onSettled, forcedShells = null) {
         cancelAnimationFrame(physicsRafId);
         const arena = document.getElementById("cowrieArena");
         const surf = SURFACES[surfaceKey] || SURFACES.mud;
@@ -1448,22 +1564,18 @@
               if (Math.abs(b.vz) > 48) {
                 Sound.clack(Math.abs(b.vz) / 320, 0);
                 b.vz = -b.vz * surf.restitution;
-                b.vx *= 0.88;
-                b.vy *= 0.88;
+                b.vx *= 0.88; b.vy *= 0.88;
                 b.flipPhase += (Math.random() - 0.5) * 0.85;
               } else {
                 b.vz = 0;
               }
             }
 
-            b.x += b.vx * dt;
-            b.y += b.vy * dt;
-            b.angle += b.omega * dt;
+            b.x += b.vx * dt; b.y += b.vy * dt; b.angle += b.omega * dt;
 
             if (b.z > 0) {
               b.flipPhase += b.flipSpeed * dt;
-              b.vx *= 0.994;
-              b.vy *= 0.994;
+              b.vx *= 0.994; b.vy *= 0.994;
             } else {
               const f = Math.pow(surf.friction, dt * 60);
               b.vx *= f; b.vy *= f; b.omega *= f;
@@ -1477,8 +1589,7 @@
               const scale = 1 / Math.sqrt(normDistSq);
               b.x *= scale; b.y *= scale;
 
-              let nx = b.x / (rx * rx);
-              let ny = b.y / (ry * ry);
+              let nx = b.x / (rx * rx), ny = b.y / (ry * ry);
               const nLen = Math.hypot(nx, ny) || 1;
               nx /= nLen; ny /= nLen;
 
@@ -1544,13 +1655,18 @@
             node.wrap.style.transform = `translate3d(0, ${(-zLift).toFixed(1)}px, 0) rotate(${b.angle.toFixed(1)}deg) scale(${(scaleZ * flipScaleX).toFixed(2)}, ${scaleZ.toFixed(2)})`;
           }
 
-          if (allRested || (now - startTime) > 1850) {
+          if (allRested || (now - startTime) > 1650) {
             const shells = bodies.map((b, i) => {
               const node = cowrieNodes[i];
+              const finalOpen = forcedShells ? (forcedShells[i] === 1) : node.lastOpen;
+              if (finalOpen !== node.lastOpen) {
+                node.lastOpen = finalOpen;
+                node.wrap.innerHTML = cowrieFaceSVG(finalOpen);
+              }
               node.shadow.style.transform = "translate3d(0,0,0) scale(1)";
               node.shadow.style.opacity = "0.5";
               node.wrap.style.transform = `translate3d(0,0,0) rotate(${b.angle.toFixed(1)}deg) scale(1,1)`;
-              return node.lastOpen ? 1 : 0;
+              return finalOpen ? 1 : 0;
             });
             onSettled(shells);
             return;
@@ -1617,7 +1733,7 @@
       }
 
       /* =========================================================
-         6. GAME ENGINE (OPPOSITE 2P SEATING + BOX-BY-BOX TOUCH)
+         6. GAME ENGINE (LOCAL & ONLINE SYNC)
          ========================================================= */
       let chosenSize = 5;
       const setupDraft = {
@@ -1644,36 +1760,32 @@
         trailCellKey = null;
       }
 
-      function createMatchState() {
-        const modeCfg = MODES[chosenSize];
+      function createMatchState(customDraft = null, customSize = null, mode = "local") {
+        const size = customSize || chosenSize;
+        const draft = customDraft || setupDraft;
+        const modeCfg = MODES[size];
         const players = {};
-        const activeOrder = SEAT_ORDER.filter(sid => setupDraft[sid].mode !== "off");
+        const activeOrder = SEAT_ORDER.filter(sid => draft[sid] && draft[sid].mode !== "off");
 
-        // Enforce Opposite Boxes if exactly 2 players are playing!
         const slotAssignment = {};
         if (activeOrder.length === 2) {
           const [p1, p2] = activeOrder;
-          if (OPPOSITE_SLOT[p1] === p2) {
-            slotAssignment[p1] = p1;
-            slotAssignment[p2] = p2;
-          } else {
-            slotAssignment[p1] = p1;
-            slotAssignment[p2] = OPPOSITE_SLOT[p1];
-          }
+          slotAssignment[p1] = p1;
+          slotAssignment[p2] = OPPOSITE_SLOT[p1];
         } else {
           activeOrder.forEach(sid => { slotAssignment[sid] = sid; });
         }
 
         const slotToPlayer = {};
         activeOrder.forEach(sid => {
-          const d = setupDraft[sid];
+          const d = draft[sid];
           const bSlot = slotAssignment[sid];
           players[sid] = {
             id: sid,
             boardSlot: bSlot,
-            name: d.name.trim() || SEATS[sid].en,
-            token: d.token,
-            mode: d.mode,
+            name: (d.name || "").trim() || SEATS[sid].en,
+            token: d.token || "chinta",
+            mode: d.mode, // "human" | "bot"
             hasCaptured: false,
             cuts: 0,
             coins: Array.from({ length: modeCfg.coinsPerPlayer }, (_, idx) => ({
@@ -1687,12 +1799,11 @@
           slotToPlayer[bSlot] = sid;
         });
 
-        const oppMsg = activeOrder.length === 2
-          ? " (ఇద్దరు ఆటగాళ్లు • ఎదురెదురు బాక్సులు)"
-          : "";
+        const oppMsg = activeOrder.length === 2 ? " (ఇద్దరు ఆటగాళ్లు • ఎదురెదురు బాక్సులు)" : "";
 
         return {
-          size: chosenSize,
+          mode, // "local" | "online"
+          size,
           surface: document.getElementById("optPhysicsSurface").value,
           captureGate: document.getElementById("optCaptureGate").checked,
           exactFinish: document.getElementById("optExactFinish").checked,
@@ -1862,8 +1973,7 @@
         setTimeout(() => cell.classList.remove(cls), durMs);
       }
 
-      function doReleaseAnimated() {
-        if (isAnimating) return false;
+      function playReleaseAnimation(onDone) {
         const legal = getLegalActions();
         if (legal.canRelease <= 0) return false;
 
@@ -1904,7 +2014,7 @@
             else advanceTurn();
             isAnimating = false;
             renderGame();
-            scheduleBot();
+            if (onDone) onDone();
           }
         }
 
@@ -1912,14 +2022,10 @@
         return true;
       }
 
-      /* Smooth Parabolic Arc + Crisp Touch-Down on EVERY Box */
       function animateArcHop(coinId, fromKey, toKey, durMs, onComplete) {
         const fromCell = document.querySelector(`.cell[data-coord="${fromKey}"]`);
         const toTok = document.querySelector(`[data-coin-id="${coinId}"]`);
-        if (!fromCell || !toTok) {
-          onComplete();
-          return;
-        }
+        if (!fromCell || !toTok) { onComplete(); return; }
         const fRect = fromCell.getBoundingClientRect();
         const tRect = toTok.getBoundingClientRect();
         const dx = (fRect.left + fRect.width / 2) - (tRect.left + tRect.width / 2);
@@ -1948,8 +2054,7 @@
         hopRafId = requestAnimationFrame(frame);
       }
 
-      function doMoveAnimated(coinId) {
-        if (isAnimating) return false;
+      function playMoveAnimation(coinId, onDone) {
         const legal = getLegalActions();
         const move = legal.moves.find(m => m.coinId === coinId);
         if (!move) return false;
@@ -1979,7 +2084,6 @@
             renderGame();
 
             animateArcHop(coin.id, prevKey, nextKey, hopMs, () => {
-              // Touch down firmly on this box before starting the next step!
               Sound.stepTouch(stepIdx);
               flashCellClass(nextKey, "touched-flash", 320);
               stepIdx += 1;
@@ -1999,6 +2103,7 @@
                 recordMatchToLeaderboard(state);
                 isAnimating = false;
                 renderGame();
+                if (onDone) onDone();
                 return;
               }
             } else {
@@ -2017,7 +2122,7 @@
             isAnimating = false;
             renderGame();
             if (hits.length) flashCellClass(move.destKey, "cut-shockwave", 560);
-            scheduleBot();
+            if (onDone) onDone();
           }
         }
 
@@ -2049,11 +2154,511 @@
         return best;
       }
 
-      function triggerThrowWithPhysics() {
+      /* =========================================================
+         7. ONLINE P2P MULTIPLAYER (ALL NETWORKS VIA PEERJS + TURN)
+         ========================================================= */
+      const Net = {
+        peer: null,
+        isHost: false,
+        roomCode: null,
+        mySeatId: null,
+        myToken: sessionStorage.getItem("ac_net_token") || ("t-" + Math.random().toString(36).slice(2, 10)),
+        conns: new Map(), // Host: seatId -> DataConnection; Guest: "host" -> DataConnection
+        lobbySlots: {} // seatId -> { seatId, name, token, playerToken, isHost, connected }
+      };
+      sessionStorage.setItem("ac_net_token", Net.myToken);
+
+      function buildIceConfig() {
+        const servers = [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" },
+          { urls: "stun:stun2.l.google.com:19302" },
+          { urls: "stun:stun3.l.google.com:19302" },
+          { urls: "turn:openrelay.metered.ca:80",  username: "openrelayproject", credential: "openrelayproject" },
+          { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+          { urls: "turns:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }
+        ];
+        const cUrl = el("customTurnUrl").value.trim();
+        if (cUrl) {
+          servers.unshift({
+            urls: cUrl,
+            username: el("customTurnUser").value.trim() || undefined,
+            credential: el("customTurnPass").value.trim() || undefined
+          });
+        }
+        return { iceServers: servers, iceCandidatePoolSize: 4 };
+      }
+
+      function genRoomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+
+      function setNetBadge(txt) { el("netStatusBadge").textContent = txt; }
+
+      function destroyNet() {
+        try {
+          Net.conns.forEach(c => c.close());
+          Net.conns.clear();
+          if (Net.peer) Net.peer.destroy();
+        } catch {}
+        Net.peer = null;
+        Net.isHost = false;
+        Net.roomCode = null;
+        Net.mySeatId = null;
+        Net.lobbySlots = {};
+        setNetBadge("⚪ Ready (STUN + TURN Relay)");
+        renderOnlineLobby();
+      }
+
+      function hostBroadcast(msg) {
+        Net.conns.forEach(conn => {
+          if (conn && conn.open) conn.send(msg);
+        });
+      }
+
+      function guestSend(msg) {
+        const c = Net.conns.get("host");
+        if (c && c.open) c.send(msg);
+      }
+
+      function createOnlineRoom() {
+        if (typeof Peer === "undefined") {
+          el("netErr").textContent = "PeerJS library did not load. Check internet connection for Online mode.";
+          return;
+        }
+        destroyNet();
+        el("netErr").textContent = "";
+        const code = genRoomCode();
+        Net.isHost = true;
+        Net.roomCode = code;
+        Net.mySeatId = "red";
+        setNetBadge("🟡 Creating Room...");
+
+        const peer = new Peer(`swamiverse-ac-${code}`, { debug: 1, config: buildIceConfig() });
+        Net.peer = peer;
+
+        peer.on("open", () => {
+          setNetBadge("🟢 Room Live (All Networks)");
+          Net.lobbySlots = {
+            red: {
+              seatId: "red",
+              name: el("netPlayerName").value.trim() || "Host",
+              token: el("netPlayerToken").value,
+              playerToken: Net.myToken,
+              isHost: true,
+              connected: true
+            }
+          };
+          renderOnlineLobby();
+        });
+
+        peer.on("connection", conn => {
+          conn.on("data", data => handleHostReceived(conn, data));
+          conn.on("close", () => {
+            for (const [sid, slot] of Object.entries(Net.lobbySlots)) {
+              if (Net.conns.get(sid) === conn) {
+                slot.connected = false;
+                if (state && state.mode === "online") {
+                  logMsg(`⚠️ ${slot.name} disconnected. Waiting for reconnect...`);
+                  renderGame();
+                }
+                hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
+                renderOnlineLobby();
+              }
+            }
+          });
+        });
+
+        peer.on("error", err => {
+          if (err.type === "unavailable-id") {
+            createOnlineRoom();
+          } else {
+            el("netErr").textContent = `Network Error: ${err.message || err.type}`;
+            setNetBadge("🔴 Error");
+          }
+        });
+      }
+
+      function joinOnlineRoom(code) {
+        if (typeof Peer === "undefined") {
+          el("netErr").textContent = "PeerJS library did not load. Check internet connection.";
+          return;
+        }
+        if (code.length < 4) {
+          el("netErr").textContent = "Enter a valid 6-character Room Code.";
+          return;
+        }
+        destroyNet();
+        el("netErr").textContent = "";
+        Net.isHost = false;
+        Net.roomCode = code;
+        setNetBadge("🟡 Connecting via STUN/TURN...");
+
+        const peer = new Peer(undefined, { debug: 1, config: buildIceConfig() });
+        Net.peer = peer;
+
+        peer.on("open", () => {
+          const conn = peer.connect(`swamiverse-ac-${code}`, { reliable: true });
+          Net.conns.set("host", conn);
+
+          conn.on("open", () => {
+            setNetBadge("🟢 Connected to Host");
+            conn.send({
+              type: "HELLO",
+              name: el("netPlayerName").value.trim() || "Player",
+              token: el("netPlayerToken").value,
+              playerToken: Net.myToken
+            });
+          });
+
+          conn.on("data", data => handleGuestReceived(data));
+          conn.on("close", () => {
+            setNetBadge("🔴 Disconnected from Host");
+            el("netErr").textContent = "Host disconnected or left the room.";
+          });
+          conn.on("error", err => {
+            el("netErr").textContent = `Connection failed: ${err.message || err}`;
+          });
+        });
+
+        peer.on("error", err => {
+          el("netErr").textContent = `Could not reach room ${code}: ${err.message || err.type}`;
+          setNetBadge("🔴 Error");
+        });
+      }
+
+      function handleHostReceived(conn, msg) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === "HELLO") {
+          // Reconnect check
+          let existingSlot = Object.values(Net.lobbySlots).find(s => s.playerToken === msg.playerToken);
+          if (existingSlot) {
+            existingSlot.connected = true;
+            existingSlot.name = String(msg.name || existingSlot.name).slice(0, 16);
+            existingSlot.token = TOKENS[msg.token] ? msg.token : existingSlot.token;
+            Net.conns.set(existingSlot.seatId, conn);
+            conn.send({ type: "WELCOME", seatId: existingSlot.seatId, roomCode: Net.roomCode, slots: Net.lobbySlots });
+            hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
+            if (state && state.mode === "online") {
+              conn.send({ type: "STATE_SYNC", state });
+            }
+            renderOnlineLobby();
+            return;
+          }
+
+          if (state && state.mode === "online") {
+            conn.send({ type: "ERR", message: "Match already started." });
+            return;
+          }
+
+          const freeSeat = SEAT_ORDER.find(sid => !Net.lobbySlots[sid]);
+          if (!freeSeat) {
+            conn.send({ type: "ERR", message: "Room is full (4/4)." });
+            return;
+          }
+
+          Net.lobbySlots[freeSeat] = {
+            seatId: freeSeat,
+            name: String(msg.name || SEATS[freeSeat].en).slice(0, 16),
+            token: TOKENS[msg.token] ? msg.token : "rallu",
+            playerToken: msg.playerToken,
+            isHost: false,
+            connected: true
+          };
+          Net.conns.set(freeSeat, conn);
+          conn.send({ type: "WELCOME", seatId: freeSeat, roomCode: Net.roomCode, slots: Net.lobbySlots });
+          hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
+          renderOnlineLobby();
+          return;
+        }
+
+        // Gameplay Actions from Guest -> Host Authoritative Validation
+        if (!state || state.mode !== "online" || isAnimating || state.phase === "ended") return;
+        const senderSeat = [...Net.conns.entries()].find(([, c]) => c === conn)?.[0];
+        if (!senderSeat || curPlayer().id !== senderSeat) return;
+
+        if (msg.type === "REQ_THROW" && state.phase === "await_throw") {
+          hostRunOnlineThrow();
+        } else if (msg.type === "REQ_RELEASE" && state.phase === "await_move") {
+          if (getLegalActions().canRelease > 0) hostRunOnlineRelease();
+        } else if (msg.type === "REQ_MOVE" && state.phase === "await_move") {
+          if (getLegalActions().moves.some(m => m.coinId === msg.coinId)) hostRunOnlineMove(msg.coinId);
+        }
+      }
+
+      function handleGuestReceived(msg) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === "ERR") {
+          el("netErr").textContent = msg.message;
+          return;
+        }
+
+        if (msg.type === "WELCOME") {
+          Net.mySeatId = msg.seatId;
+          Net.roomCode = msg.roomCode;
+          Net.lobbySlots = msg.slots;
+          renderOnlineLobby();
+          return;
+        }
+
+        if (msg.type === "LOBBY_SYNC") {
+          Net.lobbySlots = msg.slots;
+          renderOnlineLobby();
+          return;
+        }
+
+        if (msg.type === "START_MATCH" || msg.type === "STATE_SYNC") {
+          stopAllTimers();
+          selectedCoinId = null;
+          el("modalWinner").classList.remove("open");
+          state = msg.state;
+          buildMugguGrid();
+          showScreen("game");
+          el("cowrieArena").className = `cowrie-arena ${SURFACES[state.surface].css}`;
+          ensureCowrieNodes(state.lastThrow?.shells || [1, 0, 1, 0]);
+          renderGame();
+          return;
+        }
+
+        if (msg.type === "NET_THROW") {
+          isAnimating = true;
+          renderGame();
+          runCowriePhysicsThrow(state.surface, () => {
+            isAnimating = false;
+            state = msg.nextState;
+            renderGame();
+          }, msg.shells);
+          return;
+        }
+
+        if (msg.type === "NET_RELEASE") {
+          playReleaseAnimation(() => {
+            state = msg.nextState;
+            renderGame();
+          });
+          return;
+        }
+
+        if (msg.type === "NET_MOVE") {
+          playMoveAnimation(msg.coinId, () => {
+            state = msg.nextState;
+            renderGame();
+          });
+        }
+      }
+
+      function startOnlineMatchAsHost() {
+        const size = Number(el("netBoardSize").value);
+        const fillBots = el("netFillBots").checked;
+        const draft = {};
+        SEAT_ORDER.forEach(sid => {
+          const slot = Net.lobbySlots[sid];
+          if (slot) {
+            draft[sid] = { name: slot.name, token: slot.token, mode: "human" };
+          } else if (fillBots) {
+            draft[sid] = { name: `Bot ${SEATS[sid].en}`, token: TOKEN_KEYS[SEAT_ORDER.indexOf(sid)], mode: "bot" };
+          } else {
+            draft[sid] = { name: SEATS[sid].en, token: "chinta", mode: "off" };
+          }
+        });
+
+        const activeN = SEAT_ORDER.filter(s => draft[s].mode !== "off").length;
+        if (activeN < 2) {
+          el("netErr").textContent = "Need at least 2 players (or check Fill empty seats with AI Bots).";
+          return;
+        }
+
+        stopAllTimers();
+        selectedCoinId = null;
+        el("modalWinner").classList.remove("open");
+        state = createMatchState(draft, size, "online");
+        buildMugguGrid();
+        showScreen("game");
+        el("cowrieArena").className = `cowrie-arena ${SURFACES[state.surface].css}`;
+        ensureCowrieNodes([1, 0, 1, 0]);
+        renderGame();
+        hostBroadcast({ type: "START_MATCH", state });
+        scheduleBot();
+      }
+
+      function hostRunOnlineThrow() {
+        const shells = secureShells();
+        // Compute next state snapshot for guests cleanly
+        const simCopy = JSON.parse(JSON.stringify(state));
+        const prevState = state;
+        state = simCopy;
+        applyThrow(shells);
+        const nextState = state;
+        state = prevState;
+
+        hostBroadcast({ type: "NET_THROW", shells, nextState });
+
+        isAnimating = true;
+        renderGame();
+        runCowriePhysicsThrow(state.surface, () => {
+          isAnimating = false;
+          state = nextState;
+          const legal = getLegalActions();
+          if (state.phase === "await_move" && legal.canRelease === 0 && legal.moves.length === 1 && curPlayer().id === Net.mySeatId) {
+            selectedCoinId = legal.moves[0].coinId;
+          }
+          renderGame();
+          scheduleBot();
+        }, shells);
+      }
+
+      function hostRunOnlineRelease() {
+        isAnimating = true;
+        // Precompute authoritative nextState? Even simpler: play animation locally, then sync state snapshot!
+        // Guests receive NET_RELEASE immediately so animations happen simultaneously!
+        const simCopy = JSON.parse(JSON.stringify(state));
+        const prev = state;
+        state = simCopy;
+        const p = curPlayer();
+        const cfg = curModeCfg();
+        const routes = curRoutes();
+        const legal = getLegalActions();
+        const homeCoins = p.coins.filter(c => c.status === "home");
+        const count = Math.min(legal.canRelease, homeCoins.length);
+        for (let i = 0; i < count; i++) { homeCoins[i].status = "active"; homeCoins[i].routeIndex = 0; }
+        const sp = routes[p.boardSlot][0];
+        const hits = resolveCuts(p, `${sp[0]},${sp[1]}`);
+        logMsg(`✨ ${p.name}: ${count} కాయిన్(లు) ఒక్కొక్కటిగా ఆటలోకి దిగాయి!`);
+        if (hits.length) logMsg(`⚔️ కటింగ్! ${p.name} → ${hits.join(", ")}`);
+        if (state.lastThrow.extraTurn || hits.length > 0) state.phase = "await_throw";
+        else advanceTurn();
+        const nextState = state;
+        state = prev;
+
+        hostBroadcast({ type: "NET_RELEASE", nextState });
+        playReleaseAnimation(() => {
+          state = nextState;
+          renderGame();
+          scheduleBot();
+        });
+      }
+
+      function hostRunOnlineMove(coinId) {
+        const simCopy = JSON.parse(JSON.stringify(state));
+        const prev = state;
+        state = simCopy;
+        const p = curPlayer();
+        const legal = getLegalActions();
+        const move = legal.moves.find(m => m.coinId === coinId);
+        const coin = p.coins.find(c => c.id === coinId);
+        coin.routeIndex = move.destIdx;
+        if (move.wouldFinish) {
+          coin.status = "finished";
+          logMsg(`🌟 ${p.name} #${coin.num} భండారంలోకి చేరింది!`);
+          if (p.coins.every(c => c.status === "finished")) {
+            state.winnerId = p.id;
+            state.phase = "ended";
+            logMsg(`🏆 ${p.name} అన్ని కాయిన్లతో గెలిచారు!`);
+          }
+        } else {
+          logMsg(`➜ ${p.name} #${coin.num}: ${move.seq.length} గడులు తాకుతూ ముందుకు వెళ్ళింది.`);
+        }
+        const hits = move.wouldFinish ? [] : resolveCuts(p, move.destKey);
+        if (hits.length) logMsg(`⚔️ కటింగ్! ${p.name} → ${hits.join(", ")}`);
+        if (state.phase !== "ended") {
+          if (state.lastThrow.extraTurn || hits.length > 0) state.phase = "await_throw";
+          else advanceTurn();
+        }
+        const nextState = state;
+        state = prev;
+
+        hostBroadcast({ type: "NET_MOVE", coinId, nextState });
+        playMoveAnimation(coinId, () => {
+          state = nextState;
+          renderGame();
+          scheduleBot();
+        });
+      }
+
+      function renderOnlineLobby() {
+        const empty = el("lobbyEmpty");
+        const active = el("lobbyActive");
+        if (!Net.roomCode) {
+          empty.style.display = "block";
+          active.style.display = "none";
+          return;
+        }
+        empty.style.display = "none";
+        active.style.display = "block";
+        el("lobbyRoomCode").textContent = Net.roomCode;
+        el("lobbyHostOpts").style.display = Net.isHost ? "block" : "none";
+
+        const slots = Object.values(Net.lobbySlots);
+        el("lobbyRoster").innerHTML = slots.map(s => `
+          <div class="rule-toggle" style="margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="dot" style="background:${SEATS[s.seatId].color}"></span>
+              <div>
+                <strong>${esc(s.name)} (${SEATS[s.seatId].te})</strong>
+                <div style="font-size:0.75rem;color:var(--chalk-soft);">
+                  ${TOKENS[s.token].te} • ${s.connected ? "🟢 Connected" : "🔴 Disconnected"} ${s.isHost ? "• Host" : ""}
+                </div>
+              </div>
+            </div>
+            <span style="font-size:0.78rem;color:var(--gold);">${s.seatId === Net.mySeatId ? "You" : ""}</span>
+          </div>
+        `).join("");
+
+        const canStart = Net.isHost && (slots.length >= 2 || el("netFillBots").checked);
+        el("btnStartOnlineMatch").style.display = Net.isHost ? "inline-flex" : "none";
+        el("btnStartOnlineMatch").disabled = !canStart;
+      }
+
+      /* =========================================================
+         8. UI & CONTROLLER ACTIONS
+         ========================================================= */
+      function canLocalHumanAct() {
+        if (isAnimating || !state || state.phase === "ended") return false;
+        const p = curPlayer();
+        if (state.mode === "online") {
+          return p.mode === "human" && p.id === Net.mySeatId;
+        }
+        return p.mode === "human";
+      }
+
+      function scheduleBot() {
+        clearTimeout(botTimer);
+        if (!state || isAnimating || state.phase === "ended") return;
+        if (state.mode === "online" && !Net.isHost) return; // Only Host drives AI Bots online
+        const p = curPlayer();
+        if (p.mode !== "bot") return;
+
+        if (state.phase === "await_throw") {
+          botTimer = setTimeout(() => {
+            if (isAnimating) return;
+            if (state.mode === "online") hostRunOnlineThrow();
+            else triggerLocalPhysicsThrow();
+          }, 480);
+        } else if (state.phase === "await_move") {
+          botTimer = setTimeout(() => {
+            if (isAnimating) return;
+            const act = chooseBotAction();
+            if (!act) return;
+            if (state.mode === "online") {
+              if (act.kind === "release") hostRunOnlineRelease();
+              else hostRunOnlineMove(act.coinId);
+            } else {
+              if (act.kind === "release") playReleaseAnimation(() => scheduleBot());
+              else playMoveAnimation(act.coinId, () => scheduleBot());
+            }
+          }, 450);
+        }
+      }
+
+      function triggerLocalPhysicsThrow() {
         if (isAnimating || !state || state.phase !== "await_throw") return;
         isAnimating = true;
         renderGame();
-
         runCowriePhysicsThrow(state.surface, shells => {
           isAnimating = false;
           applyThrow(shells);
@@ -2066,28 +2671,6 @@
         });
       }
 
-      function scheduleBot() {
-        clearTimeout(botTimer);
-        if (!state || isAnimating || state.phase === "ended") return;
-        const p = curPlayer();
-        if (p.mode !== "bot") return;
-
-        if (state.phase === "await_throw") {
-          botTimer = setTimeout(() => { triggerThrowWithPhysics(); }, 480);
-        } else if (state.phase === "await_move") {
-          botTimer = setTimeout(() => {
-            if (isAnimating) return;
-            const act = chooseBotAction();
-            if (!act) return;
-            if (act.kind === "release") doReleaseAnimated();
-            else doMoveAnimated(act.coinId);
-          }, 450);
-        }
-      }
-
-      /* =========================================================
-         7. UI RENDERERS
-         ========================================================= */
       const el = id => document.getElementById(id);
       const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
@@ -2095,7 +2678,7 @@
         document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
         el(`screen-${name}`).classList.add("active");
         const inGame = name === "game";
-        el("btnRestart").style.display = state ? "inline-flex" : "none";
+        el("btnRestart").style.display = (state && (state.mode === "local" || Net.isHost)) ? "inline-flex" : "none";
         el("btnNavBoard").style.display = (state && !inGame) ? "inline-flex" : "none";
       }
 
@@ -2186,8 +2769,7 @@
 
             const slotId = cfg.slotStarts[key];
             if (slotId && state.slotToPlayer[slotId]) {
-              const ownerId = state.slotToPlayer[slotId];
-              cell.classList.add(`start-${ownerId}`);
+              cell.classList.add(`start-${state.slotToPlayer[slotId]}`);
             }
 
             if (key === cfg.centerKey) {
@@ -2229,7 +2811,7 @@
         const p = curPlayer();
         const cfg = curModeCfg();
         const routes = curRoutes();
-        const humanCanAct = !isAnimating && state.phase !== "ended" && p.mode === "human";
+        const humanCanAct = canLocalHumanAct();
         const legal = (!isAnimating && state.phase === "await_move") ? getLegalActions() : { canRelease: 0, moves: [] };
 
         if (selectedCoinId && !legal.moves.some(m => m.coinId === selectedCoinId)) {
@@ -2249,7 +2831,7 @@
         preview.style.borderColor = SEATS[p.id].color;
         preview.innerHTML = TOKENS[p.token].svg();
         el("turnPlayerTitle").textContent = `${p.name} (${SEATS[p.id].te})`;
-        el("modeTag").textContent = `${cfg.labelTe} • ${cfg.coinsPerPlayer} కాయిన్స్`;
+        el("modeTag").textContent = `${cfg.labelTe} • ${state.mode === "online" ? `Online (${Net.roomCode})` : `${cfg.coinsPerPlayer} కాయిన్స్`}`;
 
         if (isAnimating && state.phase === "await_throw") {
           el("turnSubText").textContent = "గవ్వలు బౌన్స్ అవుతున్నాయి...";
@@ -2257,8 +2839,10 @@
           el("turnSubText").textContent = "కాయిన్ ప్రతి గడిని తాకుతూ వెళ్తోంది...";
         } else if (state.phase === "ended") {
           el("turnSubText").textContent = `🏆 ${state.players[state.winnerId].name} గెలిచారు!`;
+        } else if (state.mode === "online" && !humanCanAct && p.mode === "human") {
+          el("turnSubText").textContent = `${p.name} వంతు కోసం వేచి చూస్తోంది...`;
         } else if (state.phase === "await_throw") {
-          el("turnSubText").textContent = p.mode === "bot" ? "బాట్ గవ్వలు వేస్తోంది..." : "గవ్వలు వేయండి / Throw cowries";
+          el("turnSubText").textContent = p.mode === "bot" ? "బాట్ గవ్వలు వేస్తోంది..." : "మీ వంతు! గవ్వలు వేయండి";
         } else {
           el("turnSubText").textContent = p.mode === "bot" ? "బాట్ కాయిన్ కదుపుతోంది..." : "కాయిన్ ఎంచుకోండి లేదా లోపలికి దింపండి";
         }
@@ -2306,7 +2890,6 @@
           w.classList.remove("crowded", "crowded-8");
         });
 
-        // Reset pockets by physical board slot
         SEAT_ORDER.forEach(slot => {
           const pocket = el(SEATS[slot].pocketId);
           pocket.innerHTML = "";
@@ -2385,7 +2968,7 @@
           tile.className = `score-tile ${pid === p.id && state.phase !== "ended" ? "active" : ""}`;
           tile.innerHTML = `
             <div class="score-head">
-              <span style="color:${SEATS[pid].color}">${esc(po.name)}</span>
+              <span style="color:${SEATS[pid].color}">${esc(po.name)} ${(state.mode === "online" && pid === Net.mySeatId) ? "(You)" : ""}</span>
               <span>${finN}/${cfg.coinsPerPlayer} ★</span>
             </div>
             <div class="score-meta">
@@ -2402,30 +2985,60 @@
           const winP = state.players[state.winnerId];
           el("winTitle").textContent = `🏆 ${winP.name} గెలిచారు!`;
           el("winSub").textContent = `${cfg.labelTe} • ${state.turnNumber} టర్న్లు • ${winP.cuts} కటింగ్స్`;
+          el("btnWinRestart").style.display = (state.mode === "local" || Net.isHost) ? "inline-flex" : "none";
           el("modalWinner").classList.add("open");
         }
       }
 
       /* =========================================================
-         8. INTERACTIONS & EVENTS
+         9. INTERACTIONS & EVENTS
          ========================================================= */
       function onCoinTap(coinId) {
-        if (isAnimating || !state || curPlayer().mode !== "human" || state.phase !== "await_move") return;
-        if (selectedCoinId === coinId) doMoveAnimated(coinId);
-        else { selectedCoinId = coinId; renderGame(); }
+        if (!canLocalHumanAct() || state.phase !== "await_move") return;
+        if (selectedCoinId === coinId) {
+          if (state.mode === "online") {
+            if (Net.isHost) hostRunOnlineMove(coinId);
+            else guestSend({ type: "REQ_MOVE", coinId });
+          } else {
+            playMoveAnimation(coinId, () => scheduleBot());
+          }
+        } else {
+          selectedCoinId = coinId;
+          renderGame();
+        }
       }
 
       function onCellTap(key) {
-        if (isAnimating || !state || curPlayer().mode !== "human" || state.phase !== "await_move" || !selectedCoinId) return;
+        if (!canLocalHumanAct() || state.phase !== "await_move" || !selectedCoinId) return;
         const legal = getLegalActions();
         if (legal.moves.some(m => m.coinId === selectedCoinId && m.destKey === key)) {
-          doMoveAnimated(selectedCoinId);
+          if (state.mode === "online") {
+            if (Net.isHost) hostRunOnlineMove(selectedCoinId);
+            else guestSend({ type: "REQ_MOVE", coinId: selectedCoinId });
+          } else {
+            playMoveAnimation(selectedCoinId, () => scheduleBot());
+          }
         }
       }
 
       function onThrow() {
-        if (isAnimating || !state || curPlayer().mode !== "human" || state.phase !== "await_throw") return;
-        triggerThrowWithPhysics();
+        if (!canLocalHumanAct() || state.phase !== "await_throw") return;
+        if (state.mode === "online") {
+          if (Net.isHost) hostRunOnlineThrow();
+          else guestSend({ type: "REQ_THROW" });
+        } else {
+          triggerLocalPhysicsThrow();
+        }
+      }
+
+      function onRelease() {
+        if (!canLocalHumanAct() || state.phase !== "await_move") return;
+        if (state.mode === "online") {
+          if (Net.isHost) hostRunOnlineRelease();
+          else guestSend({ type: "REQ_RELEASE" });
+        } else {
+          playReleaseAnimation(() => scheduleBot());
+        }
       }
 
       function startNewMatch() {
@@ -2438,7 +3051,7 @@
         stopAllTimers();
         selectedCoinId = null;
         el("modalWinner").classList.remove("open");
-        state = createMatchState();
+        state = createMatchState(setupDraft, chosenSize, "local");
         buildMugguGrid();
         showScreen("game");
         el("cowrieArena").className = `cowrie-arena ${SURFACES[state.surface].css}`;
@@ -2447,6 +3060,7 @@
         scheduleBot();
       }
 
+      /* Setup bindings */
       el("modeBtn5").addEventListener("click", () => {
         chosenSize = 5;
         el("modeBtn5").classList.add("selected");
@@ -2485,6 +3099,9 @@
         showScreen("setup");
       });
 
+      el("btnNavOnline").addEventListener("click", () => showScreen("online"));
+      el("btnOpenOnlineFromSetup").addEventListener("click", () => showScreen("online"));
+
       el("btnNavBoard").addEventListener("click", () => {
         showScreen("game");
         renderGame();
@@ -2495,10 +3112,15 @@
         if (state && state.phase !== "ended" && state.turnNumber > 1) {
           if (!confirm("ఆటను మళ్ళీ మొదటి నుండి ప్రారంభించాలా? (Restart match?)")) return;
         }
-        startNewMatch();
+        if (state && state.mode === "online" && Net.isHost) startOnlineMatchAsHost();
+        else startNewMatch();
       });
 
-      el("btnWinRestart").addEventListener("click", startNewMatch);
+      el("btnWinRestart").addEventListener("click", () => {
+        if (state && state.mode === "online" && Net.isHost) startOnlineMatchAsHost();
+        else startNewMatch();
+      });
+
       el("btnWinLb").addEventListener("click", () => {
         el("modalWinner").classList.remove("open");
         renderLeaderboard();
@@ -2507,13 +3129,12 @@
 
       el("btnThrow").addEventListener("click", onThrow);
       el("cowrieArena").addEventListener("click", onThrow);
-      el("btnRelease").addEventListener("click", doReleaseAnimated);
+      el("btnRelease").addEventListener("click", onRelease);
 
       SEAT_ORDER.forEach(slot => {
         el(SEATS[slot].pocketId).addEventListener("click", () => {
-          if (isAnimating || !state || state.phase !== "await_move") return;
-          const p = curPlayer();
-          if (p.mode === "human" && p.boardSlot === slot) doReleaseAnimated();
+          if (!canLocalHumanAct() || state.phase !== "await_move") return;
+          if (curPlayer().boardSlot === slot) onRelease();
         });
       });
 
@@ -2537,6 +3158,38 @@
         el("btnSound").textContent = on ? "🔊 ON" : "🔇 OFF";
       });
 
+      /* Online Lobby UI bindings */
+      function populateNetTokenSelect() {
+        const sel = el("netPlayerToken");
+        sel.innerHTML = TOKEN_KEYS.map(tk => `<option value="${tk}">${TOKENS[tk].te}</option>`).join("");
+        el("netTokenPreview").innerHTML = TOKENS[sel.value].svg();
+        sel.addEventListener("change", () => {
+          el("netTokenPreview").innerHTML = TOKENS[sel.value].svg();
+        });
+      }
+
+      el("btnCreateOnlineRoom").addEventListener("click", createOnlineRoom);
+      el("btnJoinOnlineRoom").addEventListener("click", () => joinOnlineRoom(el("netJoinCode").value.trim().toUpperCase()));
+      el("btnStartOnlineMatch").addEventListener("click", startOnlineMatchAsHost);
+      el("btnLeaveOnlineRoom").addEventListener("click", destroyNet);
+      el("netFillBots").addEventListener("change", renderOnlineLobby);
+
+      el("btnCopyRoomCode").addEventListener("click", () => {
+        if (!Net.roomCode) return;
+        navigator.clipboard?.writeText(Net.roomCode).catch(() => {});
+        el("btnCopyRoomCode").textContent = "✓ Copied!";
+        setTimeout(() => { el("btnCopyRoomCode").textContent = "📋 Copy Code"; }, 1400);
+      });
+
+      el("btnCopyInviteLink").addEventListener("click", () => {
+        if (!Net.roomCode) return;
+        const base = window.location.href.split("?")[0];
+        const link = `${base}?room=${Net.roomCode}`;
+        navigator.clipboard?.writeText(link).catch(() => {});
+        el("btnCopyInviteLink").textContent = "✓ Link Copied!";
+        setTimeout(() => { el("btnCopyInviteLink").textContent = "🔗 Copy Invite Link"; }, 1400);
+      });
+
       document.addEventListener("keydown", e => {
         if ((e.code === "Space" || e.code === "Enter") && el("screen-game").classList.contains("active")) {
           const activeTag = document.activeElement?.tagName;
@@ -2548,8 +3201,16 @@
         }
       });
 
+      /* Auto-open Online screen if ?room=XXXXXX is in URL */
+      populateNetTokenSelect();
       renderSetupRows();
       ensureCowrieNodes([1, 0, 1, 0]);
+
+      const urlRoom = new URLSearchParams(window.location.search).get("room");
+      if (urlRoom) {
+        el("netJoinCode").value = urlRoom.toUpperCase().slice(0, 6);
+        showScreen("online");
+      }
     })();
   </script>
 </body>
