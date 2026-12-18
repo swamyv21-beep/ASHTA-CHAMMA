@@ -1,15 +1,33 @@
+
 <!DOCTYPE html>
-<html lang="te">
+<html lang="te" data-theme="mud">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SwamiVerse Presents: అష్ట చెమ్మా (Ashta Chamma)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" defer></script>
   <style>
-    :root {
-      --mud-deep: #382012;
+    :root,
+    :root[data-theme="mud"] {
+      --bg-base: #382012;
+      --bg-gradient:
+        radial-gradient(circle at 20% 18%, rgba(168, 108, 62, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(145, 89, 50, 0.22) 0%, transparent 45%),
+        repeating-radial-gradient(circle at 30% 40%, rgba(255, 232, 200, 0.03) 0 1px, transparent 1px 6px),
+        repeating-linear-gradient(125deg, rgba(22, 11, 5, 0.14) 0 3px, transparent 3px 9px),
+        linear-gradient(160deg, #4b2d1b 0%, #382012 60%, #2c180d 100%);
       --mud-mid: #57341f;
-      --mud-card: rgba(42, 23, 13, 0.94);
+      --card-bg: rgba(42, 23, 13, 0.94);
+      --input-bg: #2f1b0f;
+      --modal-bg: #3a2214;
+      --board-stage-bg:
+        radial-gradient(circle at 12px 12px, rgba(251, 247, 236, 0.45) 1.6px, transparent 2px) 0 0 / 24px 24px,
+        radial-gradient(circle at 50% 50%, rgba(128, 79, 46, 0.36), rgba(40, 22, 11, 0.92)),
+        #57341f;
+      --grid-bg: rgba(70, 41, 24, 0.85);
+      --pocket-bg: rgba(34, 18, 10, 0.92);
+      --log-bg: rgba(24, 13, 7, 0.65);
+
       --chalk: #fbf7ec;
       --chalk-soft: rgba(251, 247, 236, 0.78);
       --chalk-dim: rgba(251, 247, 236, 0.28);
@@ -25,6 +43,33 @@
       --shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
     }
 
+    /* DARK MODE (Deep Obsidian Chalkboard Theme) */
+    :root[data-theme="dark"] {
+      --bg-base: #0b0f16;
+      --bg-gradient:
+        radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(245, 194, 91, 0.07) 0%, transparent 45%),
+        linear-gradient(160deg, #111722 0%, #0b0f16 65%, #070a0f 100%);
+      --mud-mid: #141b27;
+      --card-bg: rgba(19, 26, 38, 0.95);
+      --input-bg: #0f1520;
+      --modal-bg: #151c28;
+      --board-stage-bg:
+        radial-gradient(circle at 12px 12px, rgba(238, 242, 246, 0.24) 1.5px, transparent 2px) 0 0 / 24px 24px,
+        radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.65), rgba(10, 14, 22, 0.96)),
+        #131a26;
+      --grid-bg: rgba(18, 24, 36, 0.92);
+      --pocket-bg: rgba(12, 16, 24, 0.94);
+      --log-bg: rgba(9, 13, 20, 0.8);
+
+      --chalk: #eef2f6;
+      --chalk-soft: rgba(226, 232, 240, 0.74);
+      --chalk-dim: rgba(148, 163, 184, 0.28);
+      --gold: #f5c25b;
+      --gold-dark: #a87016;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.68);
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     :focus-visible {
@@ -37,13 +82,9 @@
       font-family: "Noto Sans Telugu", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--chalk);
       min-height: 100vh;
-      background-color: var(--mud-deep);
-      background-image:
-        radial-gradient(circle at 20% 18%, rgba(168, 108, 62, 0.25) 0%, transparent 45%),
-        radial-gradient(circle at 82% 78%, rgba(145, 89, 50, 0.22) 0%, transparent 45%),
-        repeating-radial-gradient(circle at 30% 40%, rgba(255, 232, 200, 0.03) 0 1px, transparent 1px 6px),
-        repeating-linear-gradient(125deg, rgba(22, 11, 5, 0.14) 0 3px, transparent 3px 9px),
-        linear-gradient(160deg, #4b2d1b 0%, #382012 60%, #2c180d 100%);
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      transition: background 0.25s ease, color 0.2s ease;
     }
 
     button, input, select { font: inherit; color: inherit; }
@@ -61,7 +102,7 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      background: var(--mud-card);
+      background: var(--card-bg);
       border: 2px solid var(--chalk-dim);
       border-radius: var(--radius);
       padding: 10px 16px;
@@ -73,6 +114,7 @@
       display: flex;
       align-items: center;
       gap: 11px;
+      cursor: pointer;
     }
 
     .brand-logo {
@@ -113,7 +155,7 @@
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
@@ -123,19 +165,19 @@
       justify-content: center;
       gap: 6px;
       min-height: 42px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 11px;
       border: 1.5px solid var(--chalk-dim);
-      background: rgba(255, 248, 232, 0.09);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--chalk);
       font-weight: 700;
-      font-size: clamp(0.8rem, 1.1vw, 0.94rem);
+      font-size: clamp(0.78rem, 1.05vw, 0.92rem);
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
-      background: rgba(255, 248, 232, 0.18);
+      background: rgba(255, 255, 255, 0.16);
       border-color: var(--chalk-soft);
     }
 
@@ -156,8 +198,8 @@
 
     .btn-sm {
       min-height: 36px;
-      padding: 5px 11px;
-      font-size: 0.82rem;
+      padding: 5px 10px;
+      font-size: 0.8rem;
     }
 
     /* Live Persistent Network Banner */
@@ -173,7 +215,7 @@
       font-size: 0.85rem;
       font-weight: 700;
       border: 1.5px solid var(--chalk-dim);
-      background: rgba(42, 23, 13, 0.95);
+      background: var(--card-bg);
     }
 
     .net-live-bar.show { display: flex; }
@@ -185,7 +227,7 @@
     .screen.active { display: block; }
 
     .card {
-      background: var(--mud-card);
+      background: var(--card-bg);
       border: 2px solid var(--chalk-dim);
       border-radius: var(--radius);
       padding: clamp(14px, 2vw, 22px);
@@ -206,6 +248,68 @@
     }
 
     .resume-strip.show { display: flex; }
+
+    /* Home Screen */
+    .home-hero {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .home-hero { grid-template-columns: 1fr; }
+    }
+
+    .home-title {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      margin: 0 0 8px;
+      color: var(--gold);
+      line-height: 1.2;
+    }
+
+    .home-tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .home-tile {
+      text-align: left;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--chalk-dim);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .home-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      background: rgba(245, 194, 91, 0.12);
+    }
+
+    .home-tile h3 { margin: 0 0 5px; font-size: 1.04rem; color: var(--gold); }
+    .home-tile p  { margin: 0; font-size: 0.82rem; color: var(--chalk-soft); line-height: 1.4; }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(245, 194, 91, 0.14);
+      border: 1px solid rgba(245, 194, 91, 0.45);
+      color: var(--gold);
+    }
 
     /* Setup & Online Grids */
     .setup-grid {
@@ -286,7 +390,7 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(70, 42, 24, 0.85);
+      background: var(--pocket-bg);
       border: 2.5px solid var(--chalk);
     }
 
@@ -302,7 +406,7 @@
       padding: 6px 10px;
       border-radius: 9px;
       border: 1.5px solid var(--chalk-dim);
-      background: #2f1b0f;
+      background: var(--input-bg);
       color: var(--chalk);
       font-size: 0.88rem;
     }
@@ -380,18 +484,15 @@
     }
 
     .board-stage {
-      background:
-        radial-gradient(circle at 12px 12px, rgba(251, 247, 236, 0.45) 1.6px, transparent 2px) 0 0 / 24px 24px,
-        radial-gradient(circle at 50% 50%, rgba(128, 79, 46, 0.36), rgba(40, 22, 11, 0.92)),
-        var(--mud-mid);
+      background: var(--board-stage-bg);
       border: 3px solid var(--chalk);
       border-radius: 20px;
       padding: clamp(26px, 3.8vw, 44px);
       position: relative;
       box-shadow:
         var(--shadow),
-        inset 0 0 0 5px rgba(56, 32, 18, 0.82),
-        inset 0 0 0 7px rgba(251, 247, 236, 0.48),
+        inset 0 0 0 5px rgba(10, 12, 18, 0.35),
+        inset 0 0 0 7px rgba(251, 247, 236, 0.42),
         inset 0 0 36px rgba(0, 0, 0, 0.5);
     }
 
@@ -405,10 +506,10 @@
       font-weight: 800;
       letter-spacing: 0.08em;
       color: var(--chalk);
-      background: rgba(45, 25, 13, 0.85);
+      background: var(--pocket-bg);
       padding: 1px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(251, 247, 236, 0.3);
+      border: 1px solid var(--chalk-dim);
       pointer-events: none;
       user-select: none;
       white-space: nowrap;
@@ -428,7 +529,7 @@
       gap: 3px;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(34, 18, 10, 0.92);
+      background: var(--pocket-bg);
       border: 2px solid var(--chalk-soft);
       z-index: 6;
       max-width: 44%;
@@ -455,9 +556,9 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       border: 3px solid var(--chalk);
-      outline: 2px dashed rgba(251, 247, 236, 0.55);
+      outline: 2px dashed rgba(251, 247, 236, 0.5);
       outline-offset: 5px;
-      background: rgba(70, 41, 24, 0.85);
+      background: var(--grid-bg);
       box-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
     }
 
@@ -466,8 +567,8 @@
 
     .cell {
       position: relative;
-      border: 1.5px solid rgba(251, 247, 236, 0.88);
-      box-shadow: inset 0 0 0 1px rgba(251, 247, 236, 0.16);
+      border: 1.5px solid rgba(251, 247, 236, 0.82);
+      box-shadow: inset 0 0 0 1px rgba(251, 247, 236, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -708,7 +809,7 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(24, 13, 7, 0.9);
+      background: var(--pocket-bg);
       border: 3px solid var(--chalk);
       flex-shrink: 0;
     }
@@ -755,6 +856,7 @@
     .cowrie-arena.surface-mud   { background: radial-gradient(circle, #573621, #2b170c); }
     .cowrie-arena.surface-wood  { background: repeating-linear-gradient(90deg, rgba(255,220,170,0.04) 0 4px, transparent 4px 14px), radial-gradient(circle, #7a4c25, #3f230d); }
     .cowrie-arena.surface-brass { background: radial-gradient(circle, #a87b2b, #52380c); border-color: #ffe08a; }
+    [data-theme="dark"] .cowrie-arena.surface-mud { background: radial-gradient(circle, #28303e, #11161f); }
 
     .cowrie-body {
       position: absolute;
@@ -854,7 +956,7 @@
       overflow-y: auto;
       padding: 8px 10px;
       border-radius: 10px;
-      background: rgba(24, 13, 7, 0.65);
+      background: var(--log-bg);
       border: 1px solid var(--chalk-dim);
       font-size: 0.8rem;
     }
@@ -869,7 +971,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(12, 6, 3, 0.78);
+      background: rgba(8, 10, 14, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -880,7 +982,7 @@
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: #3a2214;
+      background: var(--modal-bg);
       border: 2px solid var(--chalk-soft);
       border-radius: 18px;
       max-width: 720px;
@@ -980,28 +1082,30 @@
   </svg>
 
   <div class="app-shell">
-    <!-- HEADER -->
+    <!-- HEADER WITH HOME & DARK MODE -->
     <header class="topbar">
-      <div class="brand">
+      <div class="brand" id="brandHomeClick" title="Go to Home Screen">
         <div class="brand-logo" aria-hidden="true">అ</div>
         <div>
           <div class="brand-kicker">SwamiVerse Presents</div>
           <h1>అష్ట చెమ్మా • ASHTA CHAMMA</h1>
-          <p>మట్టి నేల &amp; ముగ్గు పిండి • Auto-Save &amp; Auto-Rejoin (All Networks)</p>
+          <p>మట్టి నేల &amp; Dark Mode • Auto-Save &amp; Online (All Networks)</p>
         </div>
       </div>
       <div class="nav-actions">
-        <button class="btn btn-sm" id="btnNavSetup">⚙ లోకల్ సెటప్</button>
-        <button class="btn btn-sm btn-primary" id="btnNavOnline">🌐 ఆన్‌లైన్ / Online</button>
+        <button class="btn btn-sm" id="btnNavHome">🏠 హోమ్ / Home</button>
+        <button class="btn btn-sm" id="btnNavSetup">⚙ సెటప్</button>
+        <button class="btn btn-sm btn-primary" id="btnNavOnline">🌐 ఆన్‌లైన్</button>
         <button class="btn btn-sm" id="btnNavBoard" style="display:none;">🎲 బోర్డు / Board</button>
         <button class="btn btn-sm" id="btnLeaderboard">🏆 లీడర్‌బోర్డ్</button>
         <button class="btn btn-sm" id="btnRules">📜 నియమాలు</button>
+        <button class="btn btn-sm" id="btnTheme" title="Toggle Dark / Classic Mud Theme">🌙 Dark</button>
         <button class="btn btn-sm" id="btnSound">🔊 ON</button>
         <button class="btn btn-sm btn-primary" id="btnRestart" style="display:none;">↻ రీస్టార్ట్</button>
       </div>
     </header>
 
-    <!-- PERSISTENT LIVE NETWORK STATUS BAR (NEVER CLOSES GAME ON NETWORK DROP) -->
+    <!-- PERSISTENT LIVE NETWORK STATUS BAR -->
     <div class="net-live-bar" id="netLiveBar" role="status" aria-live="polite">
       <span id="netLiveText">🟢 Connected</span>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -1013,7 +1117,7 @@
     <!-- AUTO-SAVE / AUTO-REJOIN BANNER -->
     <div class="resume-strip" id="resumeStrip">
       <div>
-        <strong style="color:var(--gold);" id="resumeTitle">💾 సేవ్ చేసిన ఆట ఉంది! (Saved Match Found)</strong>
+        <strong style="color:var(--gold);" id="resumeTitle">💾 సేవ్ చేసిన ఆట ఉంది!</strong>
         <div style="font-size:0.82rem;color:var(--chalk-soft);" id="resumeDesc"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1022,11 +1126,70 @@
       </div>
     </div>
 
+    <!-- SCREEN 0: HOME SCREEN -->
+    <section id="screen-home" class="screen active">
+      <div class="home-hero">
+        <div class="card">
+          <div class="pill-row">
+            <span class="pill">5×5 &amp; 7×7 Modes</span>
+            <span class="pill">Real Physics Cowries</span>
+            <span class="pill">Online All Networks</span>
+            <span class="pill">Dark &amp; Mud Themes</span>
+          </div>
+          <h2 class="home-title">మన ఊరి అష్ట చెమ్మా ఆడండి!</h2>
+          <p style="color:var(--chalk-soft);margin:0 0 14px;">
+            <strong>SwamiVerse Presents:</strong> అసలైన <em>చింత పిక్కలు, కట్టె పుల్లలు, చిన్న రాళ్లు, గాజు ముక్కలు</em>, 4 గవ్వల Physics మరియు ఆన్‌లైన్ Auto-Rejoin తో!
+          </p>
+
+          <div class="home-tiles">
+            <button class="home-tile" id="homeQuick2P" type="button">
+              <h3>⚔️ 2 Players (Opposite)</h3>
+              <p>ఇద్దరే ఎదురెదురు బాక్సుల్లో వెంటనే ఆట ప్రారంభించండి.</p>
+            </button>
+            <button class="home-tile" id="homeQuickSolo" type="button">
+              <h3>🤖 1 Player vs 3 Bots</h3>
+              <p>మీరు వర్సెస్ 3 స్మార్ట్ AI బాట్లతో సోలో మ్యాచ్ ఆడండి.</p>
+            </button>
+            <button class="home-tile" id="homeGoSetup" type="button">
+              <h3>⚙ Custom Setup (5×5 &amp; 7×7)</h3>
+              <p>పేర్లు మార్చుకోండి, కాయిన్స్ ఎంచుకోండి, 5×5 లేదా 7×7 ఎంచుకోండి.</p>
+            </button>
+            <button class="home-tile" id="homeGoOnline" type="button" style="border-color:var(--gold);">
+              <h3>🌐 Online Multiplayer</h3>
+              <p>Wi-Fi / 4G/5G నెట్‌వర్క్స్‌లో 6-అక్షరాల రూమ్ కోడ్ + Auto-Rejoin తో ఆడండి.</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold);">గవ్వల ఎంట్రీ నియమాలు (Entry Rules)</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>గవ్వలు (Cowries)</th><th>5×5 (4 Coins)</th><th>7×7 (8 Coins)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>కన్ను / ఒక్కటి (1)</td><td>1 కాయిన్</td><td>1 కాయిన్</td></tr>
+              <tr><td>రెండు (2) / మూడు (3)</td><td>ఎంట్రీ లేదు</td><td>ఎంట్రీ లేదు</td></tr>
+              <tr><td>చెమ్మ (4)</td><td>2 కాయిన్స్</td><td>4 కాయిన్స్</td></tr>
+              <tr><td>అష్ట (8)</td><td>4 కాయిన్స్</td><td>8 కాయిన్స్ (అన్నీ)</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.83rem;color:var(--chalk-soft);margin-bottom:0;">
+            • వరుసగా ఒకే స్పెషల్ నెంబర్ (1, 4, లేదా 8) 3 సార్లు పడితే ఆ టర్న్ మిస్.<br/>
+            • కాయిన్స్ ప్రతి బాక్స్‌ను స్టెప్ బై స్టెప్ తాకుతూ భండారంలోకి వెళ్తాయి!
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- SCREEN 1: LOCAL SETUP -->
-    <section id="screen-setup" class="screen active">
+    <section id="screen-setup" class="screen">
       <div class="setup-grid">
         <div class="card">
-          <h2 style="margin-top:0;color:var(--gold);">1. ఆట మోడ్ ఎంచుకోండి • Choose Mode</h2>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <h2 style="margin:0;color:var(--gold);">1. ఆట మోడ్ • Choose Mode</h2>
+            <button class="btn btn-sm" id="btnSetupToHome">← 🏠 హోమ్</button>
+          </div>
           <div class="mode-selector">
             <button class="mode-btn selected" id="modeBtn5" type="button">
               <h3>5×5 చిన్న అష్ట చెమ్మా (Classic)</h3>
@@ -1055,7 +1218,6 @@
             <button class="btn btn-primary" id="btnStartMatch" style="min-height:48px;font-size:1rem;">▶ ఆట ప్రారంభించు / Start Local</button>
             <button class="btn" id="btnQuick2P">⚔️ 2 Players (Opposite)</button>
             <button class="btn" id="btnQuickSolo">🤖 1P vs 3 Bots</button>
-            <button class="btn" id="btnOpenOnlineFromSetup" style="border-color:var(--gold);color:var(--gold);">🌐 Play Online</button>
           </div>
           <p id="setupErr" style="color:#ff8a80;font-weight:700;font-size:0.85rem;margin-bottom:0;"></p>
         </div>
@@ -1097,32 +1259,23 @@
             </div>
             <input type="checkbox" id="optExactFinish" checked />
           </label>
-
-          <table class="data-table">
-            <thead>
-              <tr><th>గవ్వలు (Cowries)</th><th>5×5 ఎంట్రీ</th><th>7×7 ఎంట్రీ</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>కన్ను / ఒక్కటి (1)</td><td>1 కాయిన్</td><td>1 కాయిన్</td></tr>
-              <tr><td>రెండు (2) / మూడు (3)</td><td>ఎంట్రీ లేదు</td><td>ఎంట్రీ లేదు</td></tr>
-              <tr><td>చెమ్మ (4)</td><td>2 కాయిన్స్</td><td>4 కాయిన్స్</td></tr>
-              <tr><td>అష్ట (8)</td><td>4 కాయిన్స్</td><td>8 కాయిన్స్ (అన్నీ)</td></tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 2: ONLINE MULTIPLAYER (ALL NETWORKS + AUTO REJOIN) -->
+    <!-- SCREEN 2: ONLINE MULTIPLAYER -->
     <section id="screen-online" class="screen">
       <div class="setup-grid">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <h2 style="margin:0;color:var(--gold);">🌐 ఆన్‌లైన్ మల్టీప్లేయర్ • All Networks</h2>
+            <button class="btn btn-sm" id="btnOnlineToHome">← 🏠 హోమ్</button>
+          </div>
+          <div style="margin-bottom:10px;">
             <span class="net-badge" id="netStatusBadge">⚪ Ready (Auto-Rejoin ON)</span>
           </div>
           <p style="font-size:0.84rem;color:var(--chalk-soft);margin-top:0;">
-            నెట్‌వర్క్ ఒకవేళ మధ్యలో ఆఫ్ అయినా ఆట బోర్డ్ అలాగే ఉంటుంది; నెట్‌వర్క్ మళ్ళీ రాగానే ఆటోమేటిక్‌గా కనెక్ట్ అవుతుంది!
+            నెట్‌వర్క్ మధ్యలో ఆఫ్ అయినా ఆట బోర్డ్ అలాగే ఉంటుంది; నెట్‌వర్క్ మళ్ళీ రాగానే ఆటోమేటిక్‌గా కనెక్ట్ అవుతుంది!
           </p>
 
           <div style="display:grid;grid-template-columns:1fr 44px 175px;gap:8px;align-items:center;margin-bottom:12px;">
@@ -1248,7 +1401,10 @@
           </div>
 
           <div class="card" style="padding:12px;">
-            <strong style="font-size:0.88rem;color:var(--gold);display:block;margin-bottom:8px;">ఆటగాళ్లు • Players Progress</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:0.88rem;color:var(--gold);">ఆటగాళ్లు • Players Progress</strong>
+              <button class="btn btn-sm" id="btnBoardToHome">🏠 హోమ్</button>
+            </div>
             <div class="score-grid" id="scoreGrid"></div>
           </div>
 
@@ -1284,10 +1440,10 @@
       </div>
 
       <div class="rules-section">
-        <h3>1. ఆటో-సేవ్ &amp; ఆన్‌లైన్ నియమాలు (Auto-Save &amp; Auto-Rejoin)</h3>
+        <h3>1. ఆటో-సేవ్, డార్క్ మోడ్ &amp; ఆన్‌లైన్ నియమాలు</h3>
         <ul>
           <li><strong>నెట్‌వర్క్ ఆఫ్ అయినా గేమ్ ఆగదు:</strong> Wi-Fi / 4G/5G మధ్యలో కట్ అయినా బోర్డ్ అలాగే ఉంటుంది; నెట్‌వర్క్ రాగానే ఆటోమేటిక్‌గా మళ్ళీ జాయిన్ అయి గేమ్ సింక్ అవుతుంది.</li>
-          <li><strong>గేమ్ సేవ్:</strong> ప్రతి టర్న్ ఆటోమేటిక్‌గా సేవ్ అవుతుంది; పేజీ రీఫ్రెష్ అయినా <em>Resume</em> నొక్కి కొనసాగించవచ్చు.</li>
+          <li><strong>డార్క్ &amp; క్లాసిక్ మోడ్:</strong> పైన ఉన్న <code>🌙 Dark / ☀️ Mud</code> బటన్‌తో థీమ్ మార్చుకోవచ్చు.</li>
           <li><strong>ప్రతి బాక్స్ టచ్ &amp; 2P ఎదురెదురు బాక్సులు:</strong> కాయిన్లు ప్రతి గడిని తాకుతూ కదులుతాయి; ఇద్దరు ఆడితే ఎదురెదురు బాక్సుల్లో ఆడతారు.</li>
         </ul>
       </div>
@@ -1313,6 +1469,7 @@
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="btn btn-primary" id="btnWinRestart">↻ మళ్ళీ ఆడు / Play Again</button>
         <button class="btn" id="btnWinLb">🏆 Leaderboard</button>
+        <button class="btn" id="btnWinHome">🏠 హోమ్ / Home</button>
       </div>
     </div>
   </div>
@@ -1320,6 +1477,33 @@
   <script>
     (() => {
       "use strict";
+
+      /* =========================================================
+         0. THEME MANAGER (DARK MODE + TRADITIONAL MUD CLASSIC)
+         ========================================================= */
+      const THEME_KEY = "swamiverse_ac_theme_v1";
+
+      function applyTheme(themeName) {
+        const t = themeName === "dark" ? "dark" : "mud";
+        document.documentElement.setAttribute("data-theme", t);
+        const btn = document.getElementById("btnTheme");
+        if (btn) {
+          btn.textContent = t === "dark" ? "☀️ Mud" : "🌙 Dark";
+          btn.setAttribute("aria-pressed", String(t === "dark"));
+        }
+        try { localStorage.setItem(THEME_KEY, t); } catch {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch {}
+        if (saved === "dark" || saved === "mud") {
+          applyTheme(saved);
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          applyTheme(prefersDark ? "dark" : "mud");
+        }
+      }
 
       /* =========================================================
          1. REALISTIC TRADITIONAL TOKENS
@@ -2256,8 +2440,8 @@
         reconnectTimer: null,
         heartbeatTimer: null,
         lastHostPong: Date.now(),
-        conns: new Map(), // Host: seatId -> conn; Guest: "host" -> conn
-        lobbySlots: {}    // seatId -> { seatId, name, token, playerToken, isHost, connected, lastSeen }
+        conns: new Map(),
+        lobbySlots: {}
       };
 
       function isAutoRejoinEnabled() {
@@ -2292,7 +2476,6 @@
         el("netLiveText").textContent = text;
         el("btnManualReconnect").style.display = showReconnectBtn ? "inline-flex" : "none";
 
-        // Host Bot Takeover if it's a disconnected guest's turn
         const showTakeover = Net.isHost && state && state.mode === "online" && state.phase !== "ended" &&
           curPlayer().mode === "human" && curPlayer().id !== Net.mySeatId &&
           Net.lobbySlots[curPlayer().id] && !Net.lobbySlots[curPlayer().id].connected;
@@ -2437,12 +2620,10 @@
         updateLiveNetBar("warn", `🟡 మళ్ళీ కనెక్ట్ అవుతోంది... (Attempt #${Net.reconnectAttempts})`, true);
 
         if (Net.isHost) {
-          // Host recovery: keep state intact, reconnect PeerJS signaling with exact room ID!
           if (Net.peer && !Net.peer.destroyed) {
             if (Net.peer.disconnected) {
               try { Net.peer.reconnect(); return; } catch {}
             } else {
-              // Peer signaling is open; guests will reconnect to us!
               Net.connected = true;
               Net.reconnectAttempts = 0;
               setNetBadge("🟢 Room Live (All Networks)");
@@ -2452,7 +2633,6 @@
           }
           openHostPeer(Net.roomCode, true);
         } else {
-          // Guest recovery: reconnect to Host room
           connectGuestPeer(Net.roomCode, true);
         }
       }
@@ -2628,7 +2808,6 @@
             existingSlot.token = TOKENS[msg.token] ? msg.token : existingSlot.token;
             Net.conns.set(existingSlot.seatId, conn);
 
-            // Sync player's live name/token if match is ongoing
             if (state && state.mode === "online" && state.players[existingSlot.seatId]) {
               state.players[existingSlot.seatId].name = existingSlot.name;
               state.players[existingSlot.seatId].token = existingSlot.token;
@@ -2934,7 +3113,7 @@
       }
 
       /* =========================================================
-         8. SAVED GAME RESUME / AUTO-REJOIN ON LOAD
+         8. SAVED GAME RESUME / AUTO-REJOIN
          ========================================================= */
       function refreshResumeStrip() {
         const strip = el("resumeStrip");
@@ -3055,6 +3234,13 @@
         const inGame = name === "game";
         el("btnRestart").style.display = (state && (state.mode === "local" || Net.isHost)) ? "inline-flex" : "none";
         el("btnNavBoard").style.display = (state && !inGame) ? "inline-flex" : "none";
+        if (name === "home") refreshResumeStrip();
+      }
+
+      function goHome() {
+        clearTimeout(botTimer);
+        el("modalWinner").classList.remove("open");
+        showScreen("home");
       }
 
       function renderSetupRows() {
@@ -3361,7 +3547,6 @@
 
         el("logBox").innerHTML = state.logs.map(l => `<div class="log-line">${esc(l)}</div>`).join("");
 
-        // Update Host Bot Takeover button visibility if needed
         if (state.mode === "online" && Net.connected) {
           const offlineTurn = Net.isHost && state.phase !== "ended" && p.mode === "human" &&
             p.id !== Net.mySeatId && Net.lobbySlots[p.id] && !Net.lobbySlots[p.id].connected;
@@ -3448,7 +3633,25 @@
         scheduleBot();
       }
 
-      /* Browser Online/Offline Listeners for Seamless Auto-Rejoin */
+      function launchQuick2P() {
+        setupDraft.red.mode = "human";
+        setupDraft.blue.mode = "human";
+        setupDraft.yellow.mode = "off";
+        setupDraft.green.mode = "off";
+        renderSetupRows();
+        startNewMatch();
+      }
+
+      function launchQuickSolo() {
+        setupDraft.red.mode = "human";
+        setupDraft.yellow.mode = "bot";
+        setupDraft.blue.mode = "bot";
+        setupDraft.green.mode = "bot";
+        renderSetupRows();
+        startNewMatch();
+      }
+
+      /* Browser Online/Offline Listeners */
       window.addEventListener("offline", () => {
         if (Net.roomCode && !Net.userLeftExplicitly) {
           handleNetworkLost("ఇంటర్నెట్ ఆఫ్ అయింది — ఆట సేవ్ చేయబడింది. నెట్‌వర్క్ రాగానే ఆటో-రీజాయిన్ అవుతుంది!");
@@ -3509,7 +3712,25 @@
         refreshResumeStrip();
       });
 
-      /* Setup & Nav bindings */
+      /* Theme Toggle */
+      el("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "mud" : "dark");
+      });
+
+      /* Home & Navigation Bindings */
+      el("btnNavHome").addEventListener("click", goHome);
+      el("brandHomeClick").addEventListener("click", goHome);
+      el("btnSetupToHome").addEventListener("click", goHome);
+      el("btnOnlineToHome").addEventListener("click", goHome);
+      el("btnBoardToHome").addEventListener("click", goHome);
+      el("btnWinHome").addEventListener("click", goHome);
+
+      el("homeQuick2P").addEventListener("click", launchQuick2P);
+      el("homeQuickSolo").addEventListener("click", launchQuickSolo);
+      el("homeGoSetup").addEventListener("click", () => { renderSetupRows(); showScreen("setup"); });
+      el("homeGoOnline").addEventListener("click", () => showScreen("online"));
+
       el("modeBtn5").addEventListener("click", () => {
         chosenSize = 5;
         el("modeBtn5").classList.add("selected");
@@ -3523,34 +3744,16 @@
       });
 
       el("btnStartMatch").addEventListener("click", startNewMatch);
-
-      el("btnQuick2P").addEventListener("click", () => {
-        setupDraft.red.mode = "human";
-        setupDraft.blue.mode = "human";
-        setupDraft.yellow.mode = "off";
-        setupDraft.green.mode = "off";
-        renderSetupRows();
-        startNewMatch();
-      });
-
-      el("btnQuickSolo").addEventListener("click", () => {
-        setupDraft.red.mode = "human";
-        setupDraft.yellow.mode = "bot";
-        setupDraft.blue.mode = "bot";
-        setupDraft.green.mode = "bot";
-        renderSetupRows();
-        startNewMatch();
-      });
+      el("btnQuick2P").addEventListener("click", launchQuick2P);
+      el("btnQuickSolo").addEventListener("click", launchQuickSolo);
 
       el("btnNavSetup").addEventListener("click", () => {
-        stopAllTimers();
+        clearTimeout(botTimer);
         renderSetupRows();
         showScreen("setup");
-        refreshResumeStrip();
       });
 
       el("btnNavOnline").addEventListener("click", () => showScreen("online"));
-      el("btnOpenOnlineFromSetup").addEventListener("click", () => showScreen("online"));
 
       el("btnNavBoard").addEventListener("click", () => {
         showScreen("game");
@@ -3655,7 +3858,8 @@
         }
       });
 
-      /* Initialize & Check Auto-Save / Auto-Rejoin */
+      /* Initialize Theme, UI & Auto-Save / Auto-Rejoin */
+      initTheme();
       populateNetTokenSelect();
       renderSetupRows();
       ensureCowrieNodes([1, 0, 1, 0]);
@@ -3666,11 +3870,9 @@
         el("netJoinCode").value = urlRoom.toUpperCase().slice(0, 6);
         showScreen("online");
       } else {
-        // Automatically offer or resume online session if Auto-Rejoin is ON and recent (< 2 hours)
         const savedOnline = safeReadJSON(ONLINE_SAVE_KEY);
         if (savedOnline && savedOnline.roomCode && (Date.now() - (savedOnline.savedAt || 0) < 2 * 60 * 60 * 1000)) {
           if (isAutoRejoinEnabled() && savedOnline.state && savedOnline.state.phase !== "ended") {
-            // Auto-rejoin straight back into active online match on refresh!
             window.addEventListener("load", () => resumeSavedOnlineSession(savedOnline));
           }
         }
