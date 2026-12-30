@@ -1,0 +1,31 @@
+{
+  "name": "Ashta Chamma — Traditional Board Game",
+  "short_name": "Ashta Chamma",
+  "description": "Traditional 5×5 and 7×7 Ashta Chamma board game with cowrie physics, local/bot modes, dark/mud themes, Telugu/English UI, auto-save, and PeerJS online rooms.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2f1b0f",
+  "theme_color": "#382012",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

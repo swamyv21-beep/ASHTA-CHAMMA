@@ -4,16 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#382012" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5c25b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-size='40' font-weight='900' fill='%232b1709'%3EA%3C/text%3E%3C/svg%3E" />
   <title>SwamiVerse Presents: అష్ట చెమ్మా (Ashta Chamma)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700;800;900&display=swap" rel="stylesheet" />
-  <meta name="description" content="Traditional 5x5 and 7x7 Ashta Chamma board game with physics cowries, local/bot modes, dark/mud themes, Telugu/English toggle, and auto-save." />
+  <meta name="description" content="Traditional 5x5 and 7x7 Ashta Chamma board game with physics cowries, local/bot modes, dark/mud themes, Telugu/English toggle, turn timer, haptics, auto-save, and PeerJS online rooms." />
   <meta property="og:title" content="SwamiVerse Presents: అష్ట చెమ్మా (Ashta Chamma)" />
-  <meta property="og:description" content="Traditional 5x5 and 7x7 Ashta Chamma board game with physics cowries, local/bot modes, dark/mud themes, Telugu/English toggle, and auto-save." />
+  <meta property="og:description" content="Traditional 5x5 and 7x7 Ashta Chamma board game with physics cowries, local/bot modes, dark/mud themes, Telugu/English toggle, turn timer, haptics, auto-save, and PeerJS online rooms." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="./assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="./assets/og-image.png" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous" defer></script>
   <style>
     :root,
     :root[data-theme="mud"] {
@@ -360,7 +369,7 @@
       align-items: start;
     }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1220px) {
       .setup-grid { grid-template-columns: 1fr; }
     }
 
@@ -395,7 +404,7 @@
 
     .player-setup-row {
       display: grid;
-      grid-template-columns: 88px minmax(96px, 1fr) 44px minmax(120px, 165px) 96px;
+      grid-template-columns: 88px minmax(110px, 1fr) 44px minmax(136px, 165px) 132px;
       gap: 8px;
       align-items: center;
       padding: 10px;
@@ -577,7 +586,12 @@
       background: var(--board-stage-bg);
       border: 3px solid var(--chalk);
       border-radius: 20px;
-      padding: 44px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 10px 12px;
+      align-items: center;
       position: relative;
       box-shadow:
         var(--shadow),
@@ -587,13 +601,12 @@
     }
 
     .mud-label {
-      position: absolute;
-      font-size: clamp(0.62rem, 1.3vw, 0.82rem);
+      font-size: clamp(0.66rem, 1.1vw, 0.82rem);
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: var(--chalk);
       background: var(--pocket-bg);
-      padding: 1px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       border: 1px solid var(--chalk-dim);
       pointer-events: none;
@@ -601,7 +614,8 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 34%;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .mud-label:empty,
@@ -609,13 +623,17 @@
       display: none;
     }
 
-    .mud-label.top { top: 6px; left: 50%; transform: translateX(-50%); }
-    .mud-label.bottom { bottom: 6px; left: 50%; transform: translateX(-50%); }
-    .mud-label.left { left: 11px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); }
-    .mud-label.right { right: 11px; top: 50%; transform: translate(50%, -50%) rotate(90deg); }
+    .mud-label.top { grid-row: 1; grid-column: 2; justify-self: start; }
+    .home-pocket.top { grid-row: 1; grid-column: 3; justify-self: end; }
+    .home-pocket.left { grid-row: 2; grid-column: 1; align-self: start; justify-self: center; flex-direction: column; flex-wrap: nowrap; padding: 6px 3px; }
+    .mud-label.left { grid-row: 3; grid-column: 1; align-self: center; justify-self: center; writing-mode: vertical-rl; transform: rotate(180deg); padding: 9px 2px; max-height: 100%; }
+    .muggu-grid { grid-row: 2 / 4; grid-column: 2 / 4; }
+    .mud-label.right { grid-row: 2; grid-column: 4; align-self: center; justify-self: center; writing-mode: vertical-rl; padding: 9px 2px; max-height: 100%; }
+    .home-pocket.right { grid-row: 3; grid-column: 4; align-self: end; justify-self: center; flex-direction: column; flex-wrap: nowrap; padding: 6px 3px; }
+    .home-pocket.bottom { grid-row: 4; grid-column: 2; justify-self: start; }
+    .mud-label.bottom { grid-row: 4; grid-column: 3; justify-self: end; }
 
     .home-pocket {
-      position: absolute;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -626,23 +644,17 @@
       background: var(--pocket-bg);
       border: 2px solid var(--chalk-soft);
       z-index: 6;
-      max-width: 44%;
-      pointer-events: none;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .home-pocket .token {
       pointer-events: auto;
     }
 
-    .home-pocket.top { top: 3px; right: 10px; }
-    .home-pocket.bottom { bottom: 3px; left: 10px; }
-    .home-pocket.left { top: 10px; left: 3px; flex-direction: column; flex-wrap: nowrap; padding: 6px 3px; max-height: 44%; max-width: none; }
-    .home-pocket.right { bottom: 10px; right: 3px; flex-direction: column; flex-wrap: nowrap; padding: 6px 3px; max-height: 44%; max-width: none; }
-
     .home-pocket.can-release {
       border-color: var(--gold);
       cursor: pointer;
-      pointer-events: auto;
       animation: pocketGlow 1.15s infinite;
     }
 
@@ -654,6 +666,9 @@
     }
 
     @media (max-height: 620px) and (min-width: 641px) {
+      .board-stage {
+        gap: 6px 8px;
+      }
       .home-pocket.left,
       .home-pocket.right {
         gap: 2px;
@@ -669,39 +684,41 @@
 
     @media (max-width: 640px) {
       .board-stage {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+        grid-template-rows: auto;
         column-gap: 8px;
         row-gap: 0;
-        align-items: center;
         padding: 12px;
       }
 
-      .mud-label {
-        position: static;
+      .mud-label,
+      .mud-label.top,
+      .mud-label.bottom,
+      .mud-label.left,
+      .mud-label.right {
+        writing-mode: horizontal-tb;
         transform: none;
         justify-self: start;
+        align-self: center;
+        padding: 2px 8px;
         max-width: 100%;
-        margin: 0 0 6px;
-      }
-
-      .home-pocket {
-        position: static;
-        max-width: none;
         max-height: none;
-        justify-self: end;
-        flex-direction: row;
-        flex-wrap: wrap;
-        padding: 3px 6px;
         margin: 0 0 6px;
       }
 
+      .home-pocket,
+      .home-pocket.top,
+      .home-pocket.bottom,
       .home-pocket.left,
       .home-pocket.right {
         flex-direction: row;
         flex-wrap: wrap;
+        justify-self: end;
+        align-self: center;
         padding: 3px 6px;
+        max-width: 100%;
         max-height: none;
+        margin: 0 0 6px;
       }
 
       .mud-label.top { grid-row: 1; grid-column: 1; }
@@ -783,12 +800,16 @@
     .bhandaram-label {
       position: absolute;
       bottom: 2px;
-      font-size: clamp(0.48rem, 1vw, 0.65rem);
+      font-size: clamp(0.46rem, 0.95vw, 0.62rem);
       font-weight: 800;
       color: var(--gold);
+      background: var(--pocket-bg);
+      padding: 1px 4px;
+      border-radius: 4px;
       text-shadow: 0 1px 2px #000;
       pointer-events: none;
       z-index: 1;
+      white-space: nowrap;
     }
 
     .cell.path-crumb {
@@ -1246,6 +1267,41 @@
       padding-left: 18px;
     }
 
+    .match-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+
+    @media (max-width: 440px) {
+      .match-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .match-stat {
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: rgba(255, 248, 232, 0.06);
+      border: 1px solid var(--chalk-dim);
+      text-align: center;
+    }
+
+    .match-stat-val {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .match-stat-lbl {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--chalk-soft);
+      margin-top: 2px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1369,7 +1425,7 @@
             </button>
             <button class="home-tile" id="homeGoOnline" type="button" style="border-color:var(--gold);">
               <span class="home-tile-title" data-i18n="tileOnlineTitle">🌐 Online Room</span>
-              <span class="home-tile-desc" data-i18n="tileOnlineDesc">Requires PeerJS signaling</span>
+              <span class="home-tile-desc" data-i18n="tileOnlineDesc">PeerJS P2P rooms &amp; auto-rejoin</span>
             </button>
           </div>
         </div>
@@ -1486,6 +1542,26 @@
               <span class="rule-toggle-hint" data-i18n="lblExactFinishHint">Exact roll to enter center</span>
             </span>
             <input type="checkbox" id="optExactFinish" checked />
+          </label>
+
+          <div class="rule-toggle">
+            <div class="rule-toggle-text">
+              <strong data-i18n="lblTurnTimer">Turn Timer</strong>
+              <div class="rule-toggle-hint" data-i18n="lblTurnTimerHint">Auto-play on timeout (local/bot)</div>
+            </div>
+            <select id="optTurnTimer" class="rule-select" aria-label="Turn timer">
+              <option value="0" selected data-i18n="timerOff">Off</option>
+              <option value="15" data-i18n="timer15">15s</option>
+              <option value="30" data-i18n="timer30">30s</option>
+            </select>
+          </div>
+
+          <label class="rule-toggle">
+            <span class="rule-toggle-text">
+              <strong data-i18n="lblHaptics">Haptics</strong>
+              <span class="rule-toggle-hint" data-i18n="lblHapticsHint">Gentle vibration on mobile</span>
+            </span>
+            <input type="checkbox" id="optHaptics" checked />
           </label>
         </div>
       </div>
@@ -1606,7 +1682,10 @@
                 <div style="font-size:0.8rem;color:var(--chalk-soft);" id="turnSubText">Roll cowries</div>
               </div>
             </div>
-            <span class="streak-pill" id="streakBadge">Turn #1</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+              <span class="streak-pill" id="turnTimerBadge" style="display:none;" aria-label="Turn timer">15s</span>
+              <span class="streak-pill" id="streakBadge">Turn #1</span>
+            </div>
           </div>
 
           <div class="card cowrie-box">
@@ -1686,11 +1765,27 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="winTitle" style="max-width:460px;text-align:center;">
       <div style="font-size:3rem;">🏆</div>
       <h2 id="winTitle" style="margin:4px 0;color:var(--gold);" data-i18n="winFallback">Winner!</h2>
-      <p id="winSub" style="color:var(--chalk-soft);margin:0 0 16px;"></p>
+      <p id="winSub" style="color:var(--chalk-soft);margin:0 0 12px;"></p>
+      <div class="match-stats-grid" id="winStats"></div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button class="btn btn-primary" id="btnWinRestart" data-i18n="btnPlayAgain">↻ Play Again</button>
+        <button class="btn btn-primary" id="btnWinnerRematch" data-i18n="btnRematch">↻ Rematch</button>
+        <button class="btn" id="btnWinRestart" data-i18n="btnPlayAgain">↻ Play Again</button>
         <button class="btn" id="btnWinLb" data-i18n="navLeaderboard">🏆 Ranks</button>
         <button class="btn" id="btnWinHome" data-i18n="navHome">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM -->
+  <div class="modal-backdrop" id="modalConfirm">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" style="max-width:420px;text-align:center;">
+      <div class="modal-head" style="justify-content:center;border-bottom:none;padding-bottom:4px;margin-bottom:6px;">
+        <h2 id="confirmTitle" data-i18n="confirmTitle">Confirm</h2>
+      </div>
+      <p id="confirmMessage" style="color:var(--chalk-soft);margin:0 0 16px;font-size:0.92rem;line-height:1.45;"></p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn" id="btnConfirmCancel" data-i18n="btnCancel">Cancel</button>
+        <button class="btn btn-danger" id="btnConfirmOk" data-i18n="btnConfirm">Confirm</button>
       </div>
     </div>
   </div>
@@ -1736,7 +1831,7 @@
           tileSetupTitle: "⚙ Custom Setup",
           tileSetupDesc: "5×5 or 7×7, names & tokens",
           tileOnlineTitle: "🌐 Online Room",
-          tileOnlineDesc: "Requires PeerJS signaling",
+          tileOnlineDesc: "PeerJS P2P rooms & auto-rejoin",
           entryRulesTitle: "Entry Rules",
           thCowries: "Roll",
           rollRow1: "Kannu (1)",
@@ -1801,7 +1896,99 @@
           rulesHead1: "Basics",
           rulesList1: "<li><strong>5×5:</strong> 4 coins. 1→1, 4→2, 8→4 entry.</li><li><strong>7×7:</strong> 8 coins. 1→1, 4→4, 8→8 entry.</li><li><strong>Extra turn:</strong> 1, 4, 8, or capture.</li><li><strong>3× Streak:</strong> same special roll 3× skips turn.</li><li><strong>Safe:</strong> X cells &amp; Center.</li><li><strong>Auto-Rejoin:</strong> reconnects cleanly online.</li>",
           winFallback: "Winner!",
-          btnPlayAgain: "↻ Play Again"
+          btnPlayAgain: "↻ Play Again",
+          btnRematch: "↻ Rematch",
+          lblTurnTimer: "Turn Timer",
+          lblTurnTimerHint: "Auto-play on timeout (local/bot)",
+          timerOff: "Off",
+          timer15: "15s",
+          timer30: "30s",
+          lblHaptics: "Haptics",
+          lblHapticsHint: "Gentle vibration on mobile",
+          confirmTitle: "Confirm",
+          btnCancel: "Cancel",
+          btnConfirm: "Confirm",
+          confirmRestartTitle: "Restart Match?",
+          confirmRestartMsg: "Start this match over from the beginning? Current progress will be lost.",
+          confirmClearLbTitle: "Reset Leaderboard?",
+          confirmClearLbMsg: "Delete all saved match records from the leaderboard?",
+          lbEmpty: "No matches recorded yet. Finish a game to see rankings here.",
+          lbThPlayer: "Player",
+          lbThWins: "Wins",
+          lbThGames: "Games",
+          lbThCuts: "Cuts",
+          statDuration: "Duration",
+          statThrows: "Throws",
+          statCuts: "Cuts",
+          statExtraTurns: "Extra Turns",
+          peerMissingMsg: "PeerJS could not load (offline or blocked). Online P2P requires network access — Local & Bot modes still work offline.",
+          peerMissingBadge: "⚪ Offline (Local only)",
+          peerMissingBanner: "⚠️ PeerJS unavailable — local & bot modes ready",
+          copiedOk: "✓ Copied!",
+          copiedLinkOk: "✓ Link Copied!",
+          copyManual: "⚠ Copy manually",
+          bhandaramLabel: "Bhandaram",
+          mode5Label: "5×5 Classic",
+          mode7Label: "7×7 Grand",
+          coinsUnit: "coins",
+          optHuman: "👤 Human",
+          optBot: "🤖 Bot",
+          optOff: "Off",
+          defaultPlayerPrefix: "Player",
+          oppBoxesNote: " (2 Players • opposite boxes)",
+          gameStartedSuffix: "match started!",
+          turnSubOffline: "Waiting for network connection...",
+          turnSubRolling: "Cowries bouncing...",
+          turnSubMoving: "Token stepping across squares...",
+          turnSubWon: "wins!",
+          turnSubWaitingFor: "Waiting for",
+          turnSubBotThrow: "Bot is rolling cowries...",
+          turnSubYourThrow: "Your turn! Roll the cowries",
+          turnSubBotMove: "Bot is moving a token...",
+          turnSubYourMove: "Select a token or enter home coins",
+          streakDangerSuffix: "one more busts the turn",
+          streakSpecialLabel: "Special",
+          rollTitleRolling: "Rolling cowries...",
+          rollTitleBusted: "Turn skipped!",
+          rollTitleExtra: "Extra turn!",
+          rollTitleReady: "Ready to roll",
+          rollSubOpen: "open",
+          rollSubEntry: "home coin(s) can enter",
+          rollSubMoveOnly: "move active tokens only",
+          rollSubTapReady: "Tap Tray / Throw button or press Space",
+          rollSubWaiting: "Waiting for",
+          releaseBtnFmt: "Enter {n} coin(s)",
+          scoreHome: "Home",
+          scoreCuts: "Cuts",
+          winTurns: "turns",
+          logBust: "rolled 3× {name} ({steps}) — turn skipped!",
+          logNoMove: "rolled {name} ({steps}) — no legal moves.",
+          logBonusRoll: "gets another roll!",
+          logRoll: "rolled {name} ({steps})",
+          logExtraTag: "Extra turn!",
+          logRelease: "entered {n} coin(s) onto the board!",
+          logCut: "Cut!",
+          logFinish: "reached Bhandaram!",
+          logWon: "won with all coins home!",
+          logMove: "stepped {n} square(s) forward.",
+          logRejoined: "rejoined the match!",
+          logDisconnected: "disconnected — waiting to reconnect.",
+          resumeOnlineTitle: "🌐 Saved online room:",
+          resumeOnlineActive: "Press Resume to rejoin.",
+          resumeOnlineLobby: "Return to lobby.",
+          resumeLocalTitle: "💾 Saved local match",
+          netOfflineSaved: "Internet offline — auto-rejoins when back (Game Saved)",
+          netConnLost: "Connection lost — reconnecting automatically...",
+          netOfflineWait: "Internet offline — will reconnect when online (Game Saved)",
+          netReconnectingAttempt: "Reconnecting... (Attempt #{n})",
+          netReconnectedRoom: "Reconnected! Room {code}",
+          netSignalingLost: "Signaling disconnected — reconnecting...",
+          netProblemRetry: "Network issue ({type}) — retrying...",
+          netHostCut: "Host connection lost — auto-rejoining...",
+          netConnErr: "Network error — reconnecting...",
+          netRetryingRoom: "Retrying room {code}...",
+          netRejoinedBanner: "reconnected!",
+          setupMinPlayers: "Select at least 2 players."
         },
         te: {
           brandTitle: "అష్ట చెమ్మా",
@@ -1830,7 +2017,7 @@
           tileSetupTitle: "⚙ కస్టమ్ సెటప్",
           tileSetupDesc: "5×5 లేదా 7×7, పేర్లు & కాయిన్స్",
           tileOnlineTitle: "🌐 ఆన్‌లైన్ రూమ్",
-          tileOnlineDesc: "PeerJS సిగ్నలింగ్ అవసరం",
+          tileOnlineDesc: "PeerJS P2P రూమ్‌లు & ఆటో-రీజాయిన్",
           entryRulesTitle: "ప్రవేశ నియమాలు",
           thCowries: "గవ్వలు",
           rollRow1: "కన్ను (1)",
@@ -1895,13 +2082,116 @@
           rulesHead1: "ప్రాథమికాలు",
           rulesList1: "<li><strong>5×5:</strong> 4 కాయిన్స్. 1→1, 4→2, 8→4 ఎంట్రీ.</li><li><strong>7×7:</strong> 8 కాయిన్స్. 1→1, 4→4, 8→8 ఎంట్రీ.</li><li><strong>ఎక్స్‌ట్రా టర్న్:</strong> 1, 4, 8, లేదా కటింగ్.</li><li><strong>3× స్ట్రీక్:</strong> వరుసగా 3× ఒకే స్పెషల్ పడితే మిస్.</li><li><strong>సేఫ్:</strong> X గడులు &amp; భండారం.</li><li><strong>ఆటో-రీజాయిన్:</strong> ఆన్‌లైన్‌లో మళ్ళీ కనెక్ట్ అవుతుంది.</li>",
           winFallback: "విజేత!",
-          btnPlayAgain: "↻ మళ్ళీ ఆడండి"
+          btnPlayAgain: "↻ మళ్ళీ ఆడండి",
+          btnRematch: "↻ రీమ్యాచ్",
+          lblTurnTimer: "టర్న్ టైమర్",
+          lblTurnTimerHint: "సమయం ముగిస్తే ఆటో-ప్లే (లోకల్/బాట్)",
+          timerOff: "ఆఫ్",
+          timer15: "15సె",
+          timer30: "30సె",
+          lblHaptics: "హాప్టిక్స్",
+          lblHapticsHint: "మొబైల్‌లో తేలికపాటి వైబ్రేషన్",
+          confirmTitle: "నిర్ధారించండి",
+          btnCancel: "రద్దు",
+          btnConfirm: "నిర్ధారించు",
+          confirmRestartTitle: "ఆట మళ్ళీ మొదలుపెట్టాలా?",
+          confirmRestartMsg: "ఈ ఆటను మళ్ళీ మొదటి నుండి ప్రారంభించాలా? ప్రస్తుత ఆట పోతుంది.",
+          confirmClearLbTitle: "లీడర్‌బోర్డ్ రీసెట్ చేయాలా?",
+          confirmClearLbMsg: "లీడర్‌బోర్డ్‌లోని అన్ని రికార్డులను తొలగించాలా?",
+          lbEmpty: "ఇంకా మ్యాచ్‌లు రికార్డ్ కాలేదు. ఆట పూర్తి చేసిన తర్వాత ఇక్కడ రికార్డులు కనిపిస్తాయి.",
+          lbThPlayer: "ఆటగాడు",
+          lbThWins: "గెలుపులు",
+          lbThGames: "ఆటలు",
+          lbThCuts: "కటింగ్స్",
+          statDuration: "సమయం",
+          statThrows: "వేసినవి",
+          statCuts: "కట్స్",
+          statExtraTurns: "ఎక్స్‌ట్రా టర్న్లు",
+          peerMissingMsg: "PeerJS లోడ్ కాలేదు (ఆఫ్‌లైన్ లేదా బ్లాక్). ఆన్‌లైన్ P2P కోసం ఇంటర్నెట్ అవసరం — లోకల్ & బాట్ మోడ్‌లు ఆఫ్‌లైన్‌లో పనిచేస్తాయి.",
+          peerMissingBadge: "⚪ ఆఫ్‌లైన్ (లోకల్ మాత్రమే)",
+          peerMissingBanner: "⚠️ PeerJS అందుబాటులో లేదు — లోకల్ & బాట్ మోడ్‌లు సిద్ధం",
+          copiedOk: "✓ కాపీ అయింది!",
+          copiedLinkOk: "✓ లింక్ కాపీ అయింది!",
+          copyManual: "⚠ మాన్యువల్‌గా కాపీ చేయండి",
+          bhandaramLabel: "భండారం",
+          mode5Label: "5×5 చిన్న అష్ట చెమ్మా",
+          mode7Label: "7×7 పెద్ద అష్ట చెమ్మా",
+          coinsUnit: "కాయిన్స్",
+          optHuman: "👤 మానవుడు",
+          optBot: "🤖 బాట్",
+          optOff: "ఆఫ్",
+          defaultPlayerPrefix: "ఆటగాడు",
+          oppBoxesNote: " (ఇద్దరు ఆటగాళ్లు • ఎదురెదురు బాక్సులు)",
+          gameStartedSuffix: "ఆట ప్రారంభమైంది!",
+          turnSubOffline: "నెట్‌వర్క్ కనెక్ట్ అయ్యాక ఆడవచ్చు...",
+          turnSubRolling: "గవ్వలు బౌన్స్ అవుతున్నాయి...",
+          turnSubMoving: "కాయిన్ ప్రతి గడిని తాకుతూ వెళ్తోంది...",
+          turnSubWon: "గెలిచారు!",
+          turnSubWaitingFor: "వంతు కోసం వేచి చూస్తోంది:",
+          turnSubBotThrow: "బాట్ గవ్వలు వేస్తోంది...",
+          turnSubYourThrow: "మీ వంతు! గవ్వలు వేయండి",
+          turnSubBotMove: "బాట్ కాయిన్ కదుపుతోంది...",
+          turnSubYourMove: "కాయిన్ ఎంచుకోండి లేదా లోపలికి దింపండి",
+          streakDangerSuffix: "మరోసారి పడితే మిస్",
+          streakSpecialLabel: "స్పెషల్",
+          rollTitleRolling: "గవ్వలు తిరుగుతున్నాయి...",
+          rollTitleBusted: "టర్న్ మిస్!",
+          rollTitleExtra: "ఎక్స్‌ట్రా టర్న్!",
+          rollTitleReady: "గవ్వలు వేయడానికి సిద్ధం",
+          rollSubOpen: "వెల్లకిలా",
+          rollSubEntry: "హోమ్ కాయిన్(ల) ఎంట్రీ",
+          rollSubMoveOnly: "కదిలే కాయిన్స్ మాత్రమే",
+          rollSubTapReady: "ట్రే / బటన్ నొక్కండి లేదా Space నొక్కండి",
+          rollSubWaiting: "వేచి చూస్తోంది:",
+          releaseBtnFmt: "{n} కాయిన్(లు) దింపు",
+          scoreHome: "ఇంట్లో",
+          scoreCuts: "కట్స్",
+          winTurns: "టర్న్లు",
+          logBust: "వరుసగా 3 సార్లు {name} ({steps}) పడింది — టర్న్ మిస్!",
+          logNoMove: "{name} ({steps}) — కదపడానికి కాయిన్స్ లేవు.",
+          logBonusRoll: "కి మళ్ళీ గవ్వలు వేసే అవకాశం!",
+          logRoll: "{name} ({steps})",
+          logExtraTag: "ఎక్స్‌ట్రా టర్న్!",
+          logRelease: "{n} కాయిన్(లు) ఆటలోకి దిగాయి!",
+          logCut: "కటింగ్!",
+          logFinish: "భండారంలోకి చేరింది!",
+          logWon: "అన్ని కాయిన్లతో గెలిచారు!",
+          logMove: "{n} గడులు ముందుకు వెళ్ళింది.",
+          logRejoined: "తిరిగి జాయిన్ అయ్యారు!",
+          logDisconnected: "నెట్‌వర్క్ కట్ అయింది — వేచి చూస్తోంది.",
+          resumeOnlineTitle: "🌐 ఆన్‌లైన్ రూమ్ సేవ్ అయి ఉంది:",
+          resumeOnlineActive: "మళ్ళీ జాయిన్ అవ్వడానికి Resume నొక్కండి.",
+          resumeOnlineLobby: "లాబీకి తిరిగి వెళ్లండి.",
+          resumeLocalTitle: "💾 సేవ్ చేసిన లోకల్ ఆట ఉంది",
+          netOfflineSaved: "ఇంటర్నెట్ ఆఫ్ అయింది — రాగానే ఆటో-రీజాయిన్ అవుతుంది (Game Saved)",
+          netConnLost: "కనెక్షన్ మిస్ అయింది — తిరిగి కనెక్ట్ అవుతోంది...",
+          netOfflineWait: "ఇంటర్నెట్ ఆఫ్‌లో ఉంది — ఆన్ అయిన వెంటనే కనెక్ట్ అవుతుంది (Game Saved)",
+          netReconnectingAttempt: "మళ్ళీ కనెక్ట్ అవుతోంది... (Attempt #{n})",
+          netReconnectedRoom: "మళ్ళీ కనెక్ట్ అయింది! Room {code}",
+          netSignalingLost: "సిగ్నలింగ్ డిస్కనెక్ట్ అయింది — తిరిగి కనెక్ట్ అవుతోంది...",
+          netProblemRetry: "నెట్‌వర్క్ సమస్య ({type}) — మళ్ళీ ప్రయత్నిస్తోంది...",
+          netHostCut: "Host కనెక్షన్ కట్ అయింది — ఆటో-రీజాయిన్ అవుతోంది...",
+          netConnErr: "నెట్‌వర్క్ కనెక్షన్ లోపం — మళ్ళీ కనెక్ట్ అవుతోంది...",
+          netRetryingRoom: "రూమ్ {code} కోసం మళ్ళీ ప్రయత్నిస్తోంది...",
+          netRejoinedBanner: "మళ్ళీ కనెక్ట్ అయ్యారు!",
+          setupMinPlayers: "కనీసం ఇద్దరు ఆటగాళ్ళను ఎంచుకోండి."
         }
       };
 
-      function t(key) {
-        return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+      function t(key, vars = null) {
+        let s = (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+        if (vars) {
+          Object.entries(vars).forEach(([k, v]) => { s = s.replaceAll(`{${k}}`, String(v)); });
+        }
+        return s;
       }
+      const seatName = sid => (SEATS[sid] ? (currentLang === "te" ? SEATS[sid].te : SEATS[sid].en) : sid);
+      const tokenName = tk => {
+        const tok = TOKENS[tk] || TOKENS.chinta;
+        return currentLang === "te" ? tok.te : tok.en;
+      };
+      const outcomeName = o => (o ? (currentLang === "te" ? o.te : o.en) : "");
+      const modeLabel = cfg => (cfg && cfg.size === 7 ? t("mode7Label") : t("mode5Label"));
 
       function applyLang(lang) {
         currentLang = lang === "te" ? "te" : "en";
@@ -1936,6 +2226,50 @@
             ? (currentLang === "te" ? "☀️ మట్టి" : "☀️ Mud")
             : (currentLang === "te" ? "🌙 డార్క్" : "🌙 Dark");
         }
+        // Swap unmodified default player names between en/te without overwriting custom names
+        if (typeof setupDraft === "object" && setupDraft && typeof SEAT_ORDER !== "undefined") {
+          SEAT_ORDER.forEach((sid, idx) => {
+            const d = setupDraft[sid];
+            if (!d) return;
+            const enDef = `Player ${idx + 1}`;
+            const teDef = `ఆటగాడు ${idx + 1}`;
+            if (d.name === enDef || d.name === teDef) {
+              d.name = currentLang === "te" ? teDef : enDef;
+            }
+          });
+        }
+        if (typeof state === "object" && state && state.players && typeof SEAT_ORDER !== "undefined") {
+          SEAT_ORDER.forEach((sid, idx) => {
+            const pl = state.players[sid];
+            if (!pl) return;
+            const enDef = `Player ${idx + 1}`;
+            const teDef = `ఆటగాడు ${idx + 1}`;
+            if (pl.name === enDef || pl.name === teDef) {
+              pl.name = currentLang === "te" ? teDef : enDef;
+            }
+          });
+        }
+        document.querySelectorAll(".bhandaram-label").forEach(node => {
+          node.textContent = t("bhandaramLabel");
+        });
+        if (typeof renderSetupRows === "function" && document.getElementById("playerSetupRows")) {
+          renderSetupRows();
+        }
+        if (typeof populateNetTokenSelect === "function" && document.getElementById("netPlayerToken")) {
+          populateNetTokenSelect(true);
+        }
+        if (typeof renderOnlineLobby === "function" && document.getElementById("lobbyRoster")) {
+          renderOnlineLobby();
+        }
+        if (typeof refreshResumeStrip === "function" && document.getElementById("resumeStrip")) {
+          refreshResumeStrip();
+        }
+        if (typeof renderGame === "function" && typeof state !== "undefined" && state) {
+          renderGame();
+        }
+        if (typeof renderLeaderboard === "function" && document.getElementById("modalLeaderboard")?.classList.contains("open")) {
+          renderLeaderboard();
+        }
         try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
       }
 
@@ -1943,6 +2277,48 @@
         let saved = null;
         try { saved = localStorage.getItem(LANG_KEY); } catch {}
         applyLang(saved === "te" ? "te" : "en");
+      }
+
+      /* =========================================================
+         0a-2. MOBILE HAPTICS (OPT-IN & REDUCED-MOTION SAFE)
+         ========================================================= */
+      const HAPTICS_KEY = "swamiverse_ac_haptics_v1";
+
+      function initHaptics() {
+        const toggle = document.getElementById("optHaptics");
+        if (!toggle) return;
+        let saved = null;
+        try { saved = localStorage.getItem(HAPTICS_KEY); } catch {}
+        toggle.checked = saved !== "0";
+        toggle.addEventListener("change", () => {
+          try { localStorage.setItem(HAPTICS_KEY, toggle.checked ? "1" : "0"); } catch {}
+        });
+      }
+
+      function triggerHaptic(pattern) {
+        try {
+          const toggle = document.getElementById("optHaptics");
+          if (toggle && !toggle.checked) return;
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+            navigator.vibrate(pattern);
+          }
+        } catch {}
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${mins}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function ensureStats(st) {
+        if (!st) return { throws: 0, cuts: 0, extraTurns: 0, startTime: Date.now(), endTime: null };
+        if (!st.stats || typeof st.stats !== "object") {
+          st.stats = { throws: 0, cuts: 0, extraTurns: 0, startTime: Date.now(), endTime: null };
+        }
+        return st.stats;
       }
 
       /* =========================================================
@@ -2512,13 +2888,20 @@
         const lb = Object.values(safeReadJSON(LB_KEY) || {}).sort((a, b) => (b.wins - a.wins) || (b.cuts - a.cuts));
         const box = document.getElementById("lbContent");
         if (lb.length === 0) {
-          box.innerHTML = `<p style="color:var(--chalk-soft);">ఇంకా మ్యాచ్‌లు రికార్డ్ కాలేదు. ఆట పూర్తి చేసిన తర్వాత ఇక్కడ రికార్డులు కనిపిస్తాయి.</p>`;
+          box.innerHTML = `<p style="color:var(--chalk-soft);">${esc(t("lbEmpty"))}</p>`;
           return;
         }
         box.innerHTML = `
           <table class="data-table">
+            <caption class="sr-only">${esc(t("lbTitle"))}</caption>
             <thead>
-              <tr><th>#</th><th>ఆటగాడు / Player</th><th>గెలుపులు / Wins</th><th>ఆటలు / Games</th><th>కటింగ్స్ / Cuts</th></tr>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">${esc(t("lbThPlayer"))}</th>
+                <th scope="col">${esc(t("lbThWins"))}</th>
+                <th scope="col">${esc(t("lbThGames"))}</th>
+                <th scope="col">${esc(t("lbThCuts"))}</th>
+              </tr>
             </thead>
             <tbody>
               ${lb.map((r, i) => `
@@ -2539,10 +2922,10 @@
          ========================================================= */
       let chosenSize = 5;
       const setupDraft = {
-        red:    { name: "ఆటగాడు 1", token: "chinta", mode: "human" },
-        yellow: { name: "ఆటగాడు 2", token: "katte",  mode: "human" },
-        blue:   { name: "ఆటగాడు 3", token: "rallu",  mode: "human" },
-        green:  { name: "ఆటగాడు 4", token: "gaju",   mode: "human" }
+        red:    { name: "Player 1", token: "chinta", mode: "human" },
+        yellow: { name: "Player 2", token: "katte",  mode: "human" },
+        blue:   { name: "Player 3", token: "rallu",  mode: "human" },
+        green:  { name: "Player 4", token: "gaju",   mode: "human" }
       };
 
       let state = null;
@@ -2553,10 +2936,27 @@
       let animTimer = null;
       let hopRafId = null;
       let flashTimers = [];
+      let turnTimerInterval = null;
+      let turnRemainingSec = 0;
+      let turnTimerKey = "";
+      let lastMatchConfig = null;
+
+      function clearTurnTimer(hideBadge = false) {
+        if (turnTimerInterval !== null) {
+          clearInterval(turnTimerInterval);
+          turnTimerInterval = null;
+        }
+        if (hideBadge) {
+          const badge = document.getElementById("turnTimerBadge");
+          if (badge) badge.style.display = "none";
+        }
+      }
 
       function stopAllTimers() {
         clearTimeout(botTimer);
         clearTimeout(animTimer);
+        clearTurnTimer(true);
+        turnTimerKey = "";
         flashTimers.forEach(id => clearTimeout(id));
         flashTimers = [];
         cancelAnimationFrame(physicsRafId);
@@ -2576,7 +2976,7 @@
         }
       }
 
-      function createMatchState(customDraft = null, customSize = null, mode = "local") {
+      function createMatchState(customDraft = null, customSize = null, mode = "local", opts = null) {
         const size = customSize || chosenSize;
         const draft = customDraft || setupDraft;
         const modeCfg = MODES[size];
@@ -2615,14 +3015,25 @@
           slotToPlayer[bSlot] = sid;
         });
 
-        const oppMsg = activeOrder.length === 2 ? " (ఇద్దరు ఆటగాళ్లు • ఎదురెదురు బాక్సులు)" : "";
+        const oppMsg = activeOrder.length === 2 ? t("oppBoxesNote") : "";
+
+        const surfaceEl = document.getElementById("optPhysicsSurface");
+        const gateEl = document.getElementById("optCaptureGate");
+        const exactEl = document.getElementById("optExactFinish");
+        const timerEl = document.getElementById("optTurnTimer");
+        const surface = (opts && opts.surface) ? opts.surface : (surfaceEl ? surfaceEl.value : "mud");
+        const captureGate = (opts && typeof opts.captureGate === "boolean") ? opts.captureGate : (gateEl ? gateEl.checked : true);
+        const exactFinish = (opts && typeof opts.exactFinish === "boolean") ? opts.exactFinish : (exactEl ? exactEl.checked : true);
+        const rawTimer = (opts && typeof opts.turnTimerSec === "number") ? opts.turnTimerSec : Number(timerEl ? timerEl.value : 0);
+        const turnTimerSec = (mode === "local" && (rawTimer === 15 || rawTimer === 30)) ? rawTimer : 0;
 
         return {
           mode,
           size,
-          surface: document.getElementById("optPhysicsSurface").value,
-          captureGate: document.getElementById("optCaptureGate").checked,
-          exactFinish: document.getElementById("optExactFinish").checked,
+          surface,
+          captureGate,
+          exactFinish,
+          turnTimerSec,
           activeOrder,
           slotToPlayer,
           players,
@@ -2633,7 +3044,8 @@
           streakCount: 0,
           lastThrow: null,
           winnerId: null,
-          logs: [`${modeCfg.labelTe} ఆట ప్రారంభమైంది!${oppMsg}`]
+          stats: { throws: 0, cuts: 0, extraTurns: 0, startTime: Date.now(), endTime: null },
+          logs: [`${modeLabel(modeCfg)} ${t("gameStartedSuffix")}${oppMsg}`]
         };
       }
 
@@ -2656,10 +3068,11 @@
             const next = fromIdx + s;
             if (next > cfg.finishIndex) {
               if (state.exactFinish) return null;
-              seq.push(cfg.finishIndex);
+              if (seq[seq.length - 1] !== cfg.finishIndex) seq.push(cfg.finishIndex);
               break;
             }
             seq.push(next);
+            if (next === cfg.finishIndex && !state.exactFinish) break;
           }
         }
         return seq;
@@ -2719,6 +3132,8 @@
 
       function applyThrow(shells) {
         const p = curPlayer();
+        const stats = ensureStats(state);
+        stats.throws += 1;
         const openCount = shells.reduce((a, b) => a + b, 0);
         const outcome = COWRIE_OUTCOMES[openCount];
         state.lastThrow = { shells, openCount, ...outcome, busted: false };
@@ -2730,7 +3145,7 @@
           if (state.streakCount >= 3) {
             state.lastThrow.busted = true;
             Sound.miss();
-            logMsg(`💥 ${p.name}: వరుసగా 3 సార్లు ${outcome.te} (${outcome.steps}) పడింది — టర్న్ మిస్!`);
+            logMsg(`💥 ${p.name}: ${t("logBust", { name: outcomeName(outcome), steps: outcome.steps })}`);
             advanceTurn();
             return;
           }
@@ -2743,17 +3158,18 @@
         const legal = getLegalActions();
 
         if (legal.canRelease === 0 && legal.moves.length === 0) {
-          logMsg(`🐚 ${p.name}: ${outcome.te} (${outcome.steps}) — కదపడానికి కాయిన్స్ లేవు.`);
+          logMsg(`🐚 ${p.name}: ${t("logNoMove", { name: outcomeName(outcome), steps: outcome.steps })}`);
           if (outcome.extraTurn) {
+            stats.extraTurns += 1;
             state.phase = "await_throw";
-            logMsg(`🎁 ${p.name}కి మళ్ళీ గవ్వలు వేసే అవకాశం!`);
+            logMsg(`🎁 ${p.name} ${t("logBonusRoll")}`);
           } else {
             advanceTurn();
           }
           return;
         }
 
-        logMsg(`🐚 ${p.name}: ${outcome.te} (${outcome.steps})${outcome.extraTurn ? " • ఎక్స్‌ట్రా టర్న్!" : ""}`);
+        logMsg(`🐚 ${p.name}: ${t("logRoll", { name: outcomeName(outcome), steps: outcome.steps })}${outcome.extraTurn ? ` • ${t("logExtraTag")}` : ""}`);
       }
 
       function resolveCuts(player, key) {
@@ -2776,6 +3192,7 @@
         if (hits.length > 0) {
           player.hasCaptured = true;
           player.cuts += hits.length;
+          ensureStats(state).cuts += hits.length;
         }
         return hits;
       }
@@ -2824,13 +3241,17 @@
             const startPt = routes[p.boardSlot][0];
             const startKey = `${startPt[0]},${startPt[1]}`;
             const hits = resolveCuts(p, startKey);
-            logMsg(`✨ ${p.name}: ${count} కాయిన్(లు) ఒక్కొక్కటిగా ఆటలోకి దిగాయి!`);
+            logMsg(`✨ ${p.name}: ${t("logRelease", { n: count })}`);
             if (hits.length) {
               Sound.cut();
+              triggerHaptic([28, 40, 28]);
               flashCellClass(startKey, "cut-shockwave", 560);
-              logMsg(`⚔️ కటింగ్! ${p.name} → ${hits.join(", ")}`);
+              logMsg(`⚔️ ${t("logCut")} ${p.name} → ${hits.join(", ")}`);
             }
-            if (state.lastThrow.extraTurn || hits.length > 0) state.phase = "await_throw";
+            if (state.lastThrow.extraTurn || hits.length > 0) {
+              ensureStats(state).extraTurns += 1;
+              state.phase = "await_throw";
+            }
             else advanceTurn();
             isAnimating = false;
             persistActiveGame();
@@ -2915,12 +3336,15 @@
 
             if (move.wouldFinish) {
               coin.status = "finished";
-              logMsg(`🌟 ${p.name} #${coin.num} భండారంలోకి చేరింది!`);
+              triggerHaptic([20, 30, 35]);
+              logMsg(`🌟 ${p.name} #${coin.num} ${t("logFinish")}`);
               if (p.coins.every(c => c.status === "finished")) {
                 state.winnerId = p.id;
                 state.phase = "ended";
-                logMsg(`🏆 ${p.name} అన్ని కాయిన్లతో గెలిచారు!`);
+                ensureStats(state).endTime = Date.now();
+                logMsg(`🏆 ${p.name} ${t("logWon")}`);
                 Sound.win();
+                triggerHaptic([35, 45, 55, 45, 80]);
                 launchConfetti();
                 recordMatchToLeaderboard(state);
                 isAnimating = false;
@@ -2930,16 +3354,20 @@
                 return;
               }
             } else {
-              logMsg(`➜ ${p.name} #${coin.num}: ${seq.length} గడులు తాకుతూ ముందుకు వెళ్ళింది.`);
+              logMsg(`➜ ${p.name} #${coin.num}: ${t("logMove", { n: seq.length })}`);
             }
 
             const hits = move.wouldFinish ? [] : resolveCuts(p, move.destKey);
             if (hits.length) {
               Sound.cut();
-              logMsg(`⚔️ కటింగ్! ${p.name} → ${hits.join(", ")}`);
+              triggerHaptic([28, 40, 28]);
+              logMsg(`⚔️ ${t("logCut")} ${p.name} → ${hits.join(", ")}`);
             }
 
-            if (state.lastThrow.extraTurn || hits.length > 0) state.phase = "await_throw";
+            if (state.lastThrow.extraTurn || hits.length > 0) {
+              ensureStats(state).extraTurns += 1;
+              state.phase = "await_throw";
+            }
             else advanceTurn();
 
             isAnimating = false;
@@ -2954,24 +3382,89 @@
         return true;
       }
 
+      function isKeyThreatened(playerId, key) {
+        if (isSafe(key)) return false;
+        const cfg = curModeCfg();
+        const routes = curRoutes();
+        for (const oid of state.activeOrder) {
+          if (oid === playerId) continue;
+          const opp = state.players[oid];
+          const oppRoute = routes[opp.boardSlot];
+          for (const oc of opp.coins) {
+            if (oc.status !== "active") continue;
+            for (let step = 1; step <= 4; step++) {
+              const seq = getStepSequence(opp, oc.routeIndex, step);
+              if (!seq || seq.length === 0) continue;
+              const destPt = oppRoute[seq[seq.length - 1]];
+              if (destPt && `${destPt[0]},${destPt[1]}` === key) return true;
+            }
+          }
+        }
+        return false;
+      }
+
       function chooseBotAction() {
         const p = curPlayer();
+        const cfg = curModeCfg();
+        const routes = curRoutes();
         const legal = getLegalActions();
         let best = null;
         let bestScore = -Infinity;
 
         if (legal.canRelease > 0) {
           const activeN = p.coins.filter(c => c.status === "active").length;
-          const sc = legal.canRelease * 40 + (activeN === 0 ? 90 : 14);
+          let sc = legal.canRelease * 45 + (activeN === 0 ? 200 : activeN === 1 ? 55 : 15);
+          if (state.captureGate && !p.hasCaptured && activeN < 2) sc += 25;
           if (sc > bestScore) { bestScore = sc; best = { kind: "release" }; }
         }
 
         legal.moves.forEach(m => {
-          let sc = m.destIdx * 1.4;
-          if (m.wouldFinish) sc += 220;
-          if (m.wouldCut) sc += (!p.hasCaptured && state.captureGate) ? 180 : 140;
-          if (isSafe(m.destKey)) sc += 32;
-          sc += Math.random() * 4;
+          const fromPt = routes[p.boardSlot][m.fromIdx];
+          const fromKey = fromPt ? `${fromPt[0]},${fromPt[1]}` : "";
+          const progress = m.destIdx / cfg.finishIndex;
+          let sc = progress * 42 + m.destIdx * 0.001;
+
+          // Huge priority for exact finish into center bhandaram
+          if (m.wouldFinish) sc += 320;
+
+          // Scaled capture reward (higher for threatening / far-along victims & unlocking capture gate)
+          if (m.wouldCut) {
+            let victimBonus = 0;
+            for (const oid of state.activeOrder) {
+              if (oid === p.id) continue;
+              const opp = state.players[oid];
+              const oppRoute = routes[opp.boardSlot];
+              opp.coins.forEach(oc => {
+                if (oc.status !== "active") return;
+                const pt = oppRoute[oc.routeIndex];
+                if (`${pt[0]},${pt[1]}` === m.destKey) {
+                  victimBonus += 20 + (oc.routeIndex / cfg.finishIndex) * 60 + (oc.routeIndex > cfg.outerEndIndex ? 45 : 0);
+                }
+              });
+            }
+            sc += ((!p.hasCaptured && state.captureGate) ? 240 : 170) + victimBonus;
+          }
+
+          // Reward entering the inner lane
+          if (m.fromIdx <= cfg.outerEndIndex && m.destIdx > cfg.outerEndIndex) {
+            sc += 85;
+          }
+
+          // Reward safe squares (X cells, start squares, center)
+          if (isSafe(m.destKey)) {
+            sc += 42;
+            if (fromKey && isKeyThreatened(p.id, fromKey)) sc += 22;
+          } else {
+            // Penalize leaving token vulnerable 1-4 steps ahead of an enemy
+            if (isKeyThreatened(p.id, m.destKey)) {
+              sc -= 65 + progress * 45;
+            }
+            // Small reward for escaping danger
+            if (fromKey && isKeyThreatened(p.id, fromKey)) {
+              sc += 28;
+            }
+          }
+
           if (sc > bestScore) { bestScore = sc; best = { kind: "move", coinId: m.coinId }; }
         });
 
@@ -3043,12 +3536,9 @@
       }
 
       function handlePeerMissing() {
-        const msg = currentLang === "te"
-          ? "ఈ స్టాండ్‌అలోన్ ఫైల్‌లో PeerJS లేదు. ఆన్‌లైన్ మల్టీప్లేయర్ కోసం PeerJS/సిగ్నలింగ్ సర్వర్ జత చేయాలి — లోకల్ & బాట్ మోడ్‌లు ఆఫ్‌లైన్‌లో పనిచేస్తాయి."
-          : "Online multiplayer requires a PeerJS library/signaling server (not bundled in this standalone file). Local & Bot modes work offline.";
-        el("netErr").textContent = msg;
-        setNetBadge(currentLang === "te" ? "⚪ ఆఫ్‌లైన్ (లోకల్ మాత్రమే)" : "⚪ Offline (Local only)");
-        updateLiveNetBar("warn", currentLang === "te" ? "⚠️ ఆన్‌లైన్ P2P కోసం PeerJS అవసరం" : "⚠️ PeerJS not bundled — local & bot modes ready", false, true);
+        el("netErr").textContent = t("peerMissingMsg");
+        setNetBadge(t("peerMissingBadge"));
+        updateLiveNetBar("warn", t("peerMissingBanner"), false, true);
       }
 
       function buildIceConfig() {
@@ -3129,7 +3619,7 @@
           if (!Net.roomCode || Net.userLeftExplicitly) return;
 
           if (!navigator.onLine) {
-            handleNetworkLost("ఇంటర్నెట్ ఆఫ్ అయింది — నెట్‌వర్క్ రాగానే ఆటో-రీజాయిన్ అవుతుంది (Game Saved)");
+            handleNetworkLost(t("netOfflineSaved"));
             return;
           }
 
@@ -3151,7 +3641,7 @@
           } else {
             if (Net.connected) {
               if (Date.now() - Net.lastHostPong > 9500) {
-                handleNetworkLost("కనెక్షన్ మిస్ అయింది — ఆటోమేటిక్‌గా తిరిగి కనెక్ట్ అవుతోంది...");
+                handleNetworkLost(t("netConnLost"));
               } else {
                 guestSend({ type: "PING", ts: Date.now() });
               }
@@ -3181,12 +3671,12 @@
       function attemptReconnectNow() {
         if (Net.userLeftExplicitly || !Net.roomCode) return;
         if (!navigator.onLine) {
-          updateLiveNetBar("warn", "🟡 ఇంటర్నెట్ ఆఫ్‌లో ఉంది — ఆన్ అయిన వెంటనే కనెక్ట్ అవుతుంది (Game Saved)", true);
+          updateLiveNetBar("warn", `🟡 ${t("netOfflineWait")}`, true);
           scheduleAutoRejoin();
           return;
         }
         Net.reconnectAttempts += 1;
-        updateLiveNetBar("warn", `🟡 మళ్ళీ కనెక్ట్ అవుతోంది... (Attempt #${Net.reconnectAttempts})`, true);
+        updateLiveNetBar("warn", `🟡 ${t("netReconnectingAttempt", { n: Net.reconnectAttempts })}`, true);
 
         if (Net.isHost) {
           if (Net.peer && !Net.peer.destroyed) {
@@ -3196,7 +3686,7 @@
               Net.connected = true;
               Net.reconnectAttempts = 0;
               setNetBadge("🟢 Room Live (All Networks)");
-              updateLiveNetBar("ok", `🟢 మళ్ళీ కనెక్ట్ అయింది! Room ${Net.roomCode}`, false);
+              updateLiveNetBar("ok", `🟢 ${t("netReconnectedRoom", { code: Net.roomCode })}`, false);
               return;
             }
           }
@@ -3256,7 +3746,7 @@
               if (Net.conns.get(sid) === conn) {
                 slot.connected = false;
                 if (state && state.mode === "online") {
-                  logMsg(`⚠️ ${slot.name} నెట్‌వర్క్ కట్ అయింది — తిరిగి కనెక్ట్ కోసం వేచి చూస్తోంది.`);
+                  logMsg(`⚠️ ${slot.name} ${t("logDisconnected")}`);
                   renderGame();
                   updateLiveNetBar("warn", `🟡 ${slot.name} reconnecting... (Game stays active)`, false);
                 }
@@ -3269,7 +3759,7 @@
 
         peer.on("disconnected", () => {
           if (!Net.userLeftExplicitly) {
-            handleNetworkLost("సిగ్నలింగ్ డిస్కనెక్ట్ అయింది — తిరిగి కనెక్ట్ అవుతోంది...");
+            handleNetworkLost(t("netSignalingLost"));
           }
         });
 
@@ -3279,7 +3769,7 @@
           } else {
             setNetBadge("🔴 Network Issue");
             if (isResume || (state && state.mode === "online")) {
-              handleNetworkLost(`నెట్‌వర్క్ సమస్య (${err.type}) — మళ్ళీ ప్రయత్నిస్తోంది...`);
+              handleNetworkLost(t("netProblemRetry", { type: err.type }));
             } else {
               el("netErr").textContent = `Network Error: ${err.message || err.type}`;
             }
@@ -3330,21 +3820,21 @@
           conn.on("data", data => handleGuestReceived(data));
           conn.on("close", () => {
             if (!Net.userLeftExplicitly) {
-              handleNetworkLost("Host తో కనెక్షన్ కట్ అయింది — ఆటోమేటిక్‌గా మళ్ళీ జాయిన్ అవుతోంది...");
+              handleNetworkLost(t("netHostCut"));
             }
           });
           conn.on("error", () => {
-            if (!Net.userLeftExplicitly) handleNetworkLost("నెట్‌వర్క్ కనెక్షన్ లోపం — మళ్ళీ కనెక్ట్ అవుతోంది...");
+            if (!Net.userLeftExplicitly) handleNetworkLost(t("netConnErr"));
           });
         });
 
         peer.on("disconnected", () => {
-          if (!Net.userLeftExplicitly) handleNetworkLost("నెట్‌వర్క్ కట్ అయింది — ఆటోమేటిక్‌గా కనెక్ట్ అవుతోంది...");
+          if (!Net.userLeftExplicitly) handleNetworkLost(t("netConnLost"));
         });
 
         peer.on("error", err => {
           if (isResume || (state && state.mode === "online")) {
-            handleNetworkLost(`రూమ్ ${code} కోసం మళ్ళీ ప్రయత్నిస్తోంది...`);
+            handleNetworkLost(t("netRetryingRoom", { code }));
           } else {
             el("netErr").textContent = `Could not reach room ${code}: ${err.message || err.type}`;
             setNetBadge("🔴 Error");
@@ -3382,7 +3872,7 @@
             if (state && state.mode === "online" && state.players[existingSlot.seatId]) {
               state.players[existingSlot.seatId].name = existingSlot.name;
               state.players[existingSlot.seatId].token = existingSlot.token;
-              logMsg(`🟢 ${existingSlot.name} తిరిగి జాయిన్ అయ్యారు! (Rejoined)`);
+              logMsg(`🟢 ${existingSlot.name} ${t("logRejoined")}`);
               saveOnlineSession();
               renderGame();
             }
@@ -3391,7 +3881,7 @@
             hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
             if (state && state.mode === "online") {
               conn.send({ type: "STATE_SYNC", state });
-              updateLiveNetBar("ok", `🟢 ${existingSlot.name} మళ్ళీ కనెక్ట్ అయ్యారు!`, false);
+              updateLiveNetBar("ok", `🟢 ${existingSlot.name} ${t("netRejoinedBanner")}`, false);
             }
             renderOnlineLobby();
             return;
@@ -3463,7 +3953,7 @@
           Net.connected = true;
           saveOnlineSession();
           renderOnlineLobby();
-          updateLiveNetBar("ok", `🟢 Connected to Room ${Net.roomCode} (${SEATS[Net.mySeatId].te})`, false);
+          updateLiveNetBar("ok", `🟢 Connected to Room ${Net.roomCode} (${seatName(Net.mySeatId)})`, false);
           return;
         }
 
@@ -3595,9 +4085,12 @@
         for (let i = 0; i < count; i++) { homeCoins[i].status = "active"; homeCoins[i].routeIndex = 0; }
         const sp = routes[p.boardSlot][0];
         const hits = resolveCuts(p, `${sp[0]},${sp[1]}`);
-        logMsg(`✨ ${p.name}: ${count} కాయిన్(లు) ఒక్కొక్కటిగా ఆటలోకి దిగాయి!`);
-        if (hits.length) logMsg(`⚔️ కటింగ్! ${p.name} → ${hits.join(", ")}`);
-        if (state.lastThrow.extraTurn || hits.length > 0) state.phase = "await_throw";
+        logMsg(`✨ ${p.name}: ${t("logRelease", { n: count })}`);
+        if (hits.length) logMsg(`⚔️ ${t("logCut")} ${p.name} → ${hits.join(", ")}`);
+        if (state.lastThrow.extraTurn || hits.length > 0) {
+          ensureStats(state).extraTurns += 1;
+          state.phase = "await_throw";
+        }
         else advanceTurn();
         const nextState = state;
         state = prev;
@@ -3623,21 +4116,24 @@
         coin.routeIndex = move.destIdx;
         if (move.wouldFinish) {
           coin.status = "finished";
-          logMsg(`🌟 ${p.name} #${coin.num} భండారంలోకి చేరింది!`);
+          logMsg(`🌟 ${p.name} #${coin.num} ${t("logFinish")}`);
           if (p.coins.every(c => c.status === "finished")) {
             state.winnerId = p.id;
             state.phase = "ended";
-            logMsg(`🏆 ${p.name} అన్ని కాయిన్లతో గెలిచారు!`);
+            ensureStats(state).endTime = Date.now();
+            logMsg(`🏆 ${p.name} ${t("logWon")}`);
             recordMatchToLeaderboard(state);
           }
         } else {
-          logMsg(`➜ ${p.name} #${coin.num}: ${move.seq.length} గడులు తాకుతూ ముందుకు వెళ్ళింది.`);
+          logMsg(`➜ ${p.name} #${coin.num}: ${t("logMove", { n: move.seq.length })}`);
         }
         const hits = move.wouldFinish ? [] : resolveCuts(p, move.destKey);
-        if (hits.length) logMsg(`⚔️ కటింగ్! ${p.name} → ${hits.join(", ")}`);
+        if (hits.length) logMsg(`⚔️ ${t("logCut")} ${p.name} → ${hits.join(", ")}`);
         if (state.phase !== "ended") {
-          if (state.lastThrow.extraTurn || hits.length > 0) state.phase = "await_throw";
-          else advanceTurn();
+          if (state.lastThrow.extraTurn || hits.length > 0) {
+            ensureStats(state).extraTurns += 1;
+            state.phase = "await_throw";
+          } else advanceTurn();
         }
         const nextState = state;
         state = prev;
@@ -3670,9 +4166,9 @@
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="dot" style="background:${SEATS[s.seatId].color}"></span>
               <div>
-                <strong>${esc(s.name)} (${SEATS[s.seatId].te})</strong>
+                <strong>${esc(s.name)} (${seatName(s.seatId)})</strong>
                 <div style="font-size:0.75rem;color:var(--chalk-soft);">
-                  ${(TOKENS[s.token] || TOKENS.chinta).te} • ${s.connected ? "🟢 Connected" : "🟡 Reconnecting..."} ${s.isHost ? "• Host" : ""}
+                  ${tokenName(s.token)} • ${s.connected ? "🟢 Connected" : "🟡 Reconnecting..."} ${s.isHost ? "• Host" : ""}
                 </div>
               </div>
             </div>
@@ -3695,18 +4191,18 @@
 
         if (savedOnline && savedOnline.roomCode && !Net.roomCode) {
           strip.classList.add("show");
-          el("resumeTitle").textContent = `🌐 ఆన్‌లైన్ రూమ్ సేవ్ అయి ఉంది: ${savedOnline.roomCode}`;
+          el("resumeTitle").textContent = `${t("resumeOnlineTitle")} ${savedOnline.roomCode}`;
           el("resumeDesc").textContent = savedOnline.state
-            ? `${savedOnline.isHost ? "Host" : "Guest"} • Turn #${savedOnline.state.turnNumber} • మళ్ళీ జాయిన్ అవ్వడానికి Resume నొక్కండి.`
-            : `Room ${savedOnline.roomCode} (${savedOnline.isHost ? "Host" : "Guest"}) లాబీకి తిరిగి వెళ్లండి.`;
+            ? `${savedOnline.isHost ? "Host" : "Guest"} • Turn #${savedOnline.state.turnNumber} • ${t("resumeOnlineActive")}`
+            : `Room ${savedOnline.roomCode} (${savedOnline.isHost ? "Host" : "Guest"}) • ${t("resumeOnlineLobby")}`;
           strip.dataset.resumeKind = "online";
           return;
         }
 
         if (savedLocal && savedLocal.phase !== "ended" && MODES[savedLocal.size] && savedLocal.players && Array.isArray(savedLocal.activeOrder) && !state) {
           strip.classList.add("show");
-          el("resumeTitle").textContent = "💾 సేవ్ చేసిన లోకల్ ఆట ఉంది (Saved Match)";
-          el("resumeDesc").textContent = `${MODES[savedLocal.size].labelTe} • Turn #${savedLocal.turnNumber}`;
+          el("resumeTitle").textContent = t("resumeLocalTitle");
+          el("resumeDesc").textContent = `${modeLabel(MODES[savedLocal.size])} • Turn #${savedLocal.turnNumber}`;
           strip.dataset.resumeKind = "local";
           return;
         }
@@ -3781,8 +4277,106 @@
         }
       }
 
+      let confirmCallback = null;
+      let confirmReturnFocus = null;
+
+      function isAnyModalOpen() {
+        return ["modalLeaderboard", "modalRules", "modalWinner", "modalConfirm"]
+          .some(id => el(id)?.classList.contains("open"));
+      }
+
+      function closeConfirmModal() {
+        const modal = el("modalConfirm");
+        if (modal) modal.classList.remove("open");
+        confirmCallback = null;
+        if (confirmReturnFocus && typeof confirmReturnFocus.focus === "function") {
+          confirmReturnFocus.focus();
+        }
+        confirmReturnFocus = null;
+        syncTurnTimer();
+      }
+
+      function openConfirmModal({ title, message, confirmLabel, onConfirm }) {
+        confirmReturnFocus = document.activeElement;
+        confirmCallback = typeof onConfirm === "function" ? onConfirm : null;
+        el("confirmTitle").textContent = title || t("confirmTitle");
+        el("confirmMessage").textContent = message || "";
+        el("btnConfirmOk").textContent = confirmLabel || t("btnConfirm");
+        el("modalConfirm").classList.add("open");
+        el("btnConfirmCancel").focus();
+        clearTurnTimer(false);
+      }
+
+      function renderTurnTimerBadge() {
+        const badge = el("turnTimerBadge");
+        if (!badge) return;
+        if (!state || state.mode !== "local" || !state.turnTimerSec || state.phase === "ended" || curPlayer().mode !== "human") {
+          badge.style.display = "none";
+          return;
+        }
+        badge.style.display = "inline-flex";
+        badge.textContent = `⏱ ${turnRemainingSec}s`;
+        badge.className = turnRemainingSec <= 5 ? "streak-pill danger" : "streak-pill";
+      }
+
+      function handleTurnTimeout() {
+        clearTurnTimer(false);
+        if (!state || state.mode !== "local" || isAnimating || state.phase === "ended") return;
+        if (curPlayer().mode !== "human") return;
+        if (state.phase === "await_throw") {
+          triggerLocalPhysicsThrow();
+        } else if (state.phase === "await_move") {
+          const act = chooseBotAction();
+          if (!act) {
+            advanceTurn();
+            persistActiveGame();
+            renderGame();
+            scheduleBot();
+            return;
+          }
+          if (act.kind === "release") playReleaseAnimation(() => scheduleBot());
+          else playMoveAnimation(act.coinId, () => scheduleBot());
+        }
+      }
+
+      function syncTurnTimer() {
+        const canRun = Boolean(
+          state &&
+          state.mode === "local" &&
+          state.turnTimerSec > 0 &&
+          state.phase !== "ended" &&
+          curPlayer() && curPlayer().mode === "human" &&
+          !isAnimating &&
+          !document.hidden &&
+          el("screen-game").classList.contains("active") &&
+          !isAnyModalOpen()
+        );
+        if (!canRun) {
+          clearTurnTimer(Boolean(!state || state.mode !== "local" || !state.turnTimerSec || state.phase === "ended" || curPlayer()?.mode !== "human"));
+          return;
+        }
+        const key = `${state.turnNumber}:${state.turnIndex}:${state.phase}:${state.lastThrow ? `${state.lastThrow.steps}:${state.streakCount}` : "-"}`;
+        if (key !== turnTimerKey) {
+          turnTimerKey = key;
+          turnRemainingSec = state.turnTimerSec;
+        }
+        renderTurnTimerBadge();
+        if (turnTimerInterval !== null) return;
+        turnTimerInterval = setInterval(() => {
+          if (!state || state.mode !== "local" || isAnimating || document.hidden || isAnyModalOpen() || !el("screen-game").classList.contains("active")) {
+            clearTurnTimer(false);
+            return;
+          }
+          turnRemainingSec = Math.max(0, turnRemainingSec - 1);
+          renderTurnTimerBadge();
+          if (turnRemainingSec <= 0) handleTurnTimeout();
+        }, 1000);
+      }
+
       function triggerLocalPhysicsThrow() {
         if (isAnimating || !state || state.phase !== "await_throw") return;
+        clearTurnTimer(false);
+        triggerHaptic(18);
         isAnimating = true;
         renderGame();
         runCowriePhysicsThrow(state.surface, shells => {
@@ -3811,10 +4405,12 @@
           el("netLiveBar").className = "net-live-bar";
         }
         if (name === "home") refreshResumeStrip();
+        syncTurnTimer();
       }
 
       function goHome() {
         clearTimeout(botTimer);
+        clearTurnTimer(true);
         el("modalWinner").classList.remove("open");
         showScreen("home");
       }
@@ -3830,19 +4426,19 @@
           row.innerHTML = `
             <div class="p-color-tag">
               <span class="dot" style="background:${meta.color}"></span>
-              <span>${meta.te}</span>
+              <span>${seatName(sid)}</span>
             </div>
-            <input type="text" value="${esc(d.name)}" maxlength="16" data-p-name="${sid}" ${d.mode === "off" ? "disabled" : ""} aria-label="${meta.en} player name" />
+            <input type="text" value="${esc(d.name)}" maxlength="16" data-p-name="${sid}" ${d.mode === "off" ? "disabled" : ""} aria-label="${seatName(sid)} player name" />
             <div class="setup-token-preview" style="border-color:${meta.color};opacity:${d.mode === "off" ? 0.35 : 1};">
               ${TOKENS[d.token].svg()}
             </div>
-            <select data-p-token="${sid}" ${d.mode === "off" ? "disabled" : ""} aria-label="${meta.en} token choice">
-              ${TOKEN_KEYS.map(tk => `<option value="${tk}" ${d.token === tk ? "selected" : ""}>${TOKENS[tk].te}</option>`).join("")}
+            <select data-p-token="${sid}" ${d.mode === "off" ? "disabled" : ""} aria-label="${seatName(sid)} token choice">
+              ${TOKEN_KEYS.map(tk => `<option value="${tk}" ${d.token === tk ? "selected" : ""}>${tokenName(tk)}</option>`).join("")}
             </select>
-            <select data-p-mode="${sid}" aria-label="${meta.en} mode">
-              <option value="human" ${d.mode === "human" ? "selected" : ""}>👤 Human</option>
-              <option value="bot"   ${d.mode === "bot" ? "selected" : ""}>🤖 Bot</option>
-              <option value="off"   ${d.mode === "off" ? "selected" : ""}>Off</option>
+            <select data-p-mode="${sid}" aria-label="${seatName(sid)} mode">
+              <option value="human" ${d.mode === "human" ? "selected" : ""}>${t("optHuman")}</option>
+              <option value="bot"   ${d.mode === "bot" ? "selected" : ""}>${t("optBot")}</option>
+              <option value="off"   ${d.mode === "off" ? "selected" : ""}>${t("optOff")}</option>
             </select>
           `;
           wrap.appendChild(row);
@@ -3914,7 +4510,7 @@
               cell.innerHTML += mugguBhandaramSVG();
               const lbl = document.createElement("span");
               lbl.className = "bhandaram-label";
-              lbl.textContent = "భండారం";
+              lbl.textContent = t("bhandaramLabel");
               cell.appendChild(lbl);
             } else if (cfg.safeX.has(key)) {
               cell.innerHTML += mugguCrossSVG();
@@ -3967,57 +4563,57 @@
         const preview = el("turnTokenIcon");
         preview.style.borderColor = SEATS[p.id].color;
         preview.innerHTML = TOKENS[p.token].svg();
-        el("turnPlayerTitle").textContent = `${p.name} (${SEATS[p.id].te})`;
-        el("modeTag").textContent = `${cfg.labelTe} • ${state.mode === "online" ? `Online (${Net.roomCode})` : `${cfg.coinsPerPlayer} కాయిన్స్`}`;
+        el("turnPlayerTitle").textContent = `${p.name} (${seatName(p.id)})`;
+        el("modeTag").textContent = `${modeLabel(cfg)} • ${state.mode === "online" ? `Online (${Net.roomCode})` : `${cfg.coinsPerPlayer} ${t("coinsUnit")}`}`;
 
         if (state.mode === "online" && !Net.isHost && !Net.connected) {
-          el("turnSubText").textContent = "నెట్‌వర్క్ కనెక్ట్ అయ్యాక ఆడవచ్చు...";
+          el("turnSubText").textContent = t("turnSubOffline");
         } else if (isAnimating && state.phase === "await_throw") {
-          el("turnSubText").textContent = "గవ్వలు బౌన్స్ అవుతున్నాయి...";
+          el("turnSubText").textContent = t("turnSubRolling");
         } else if (isAnimating) {
-          el("turnSubText").textContent = "కాయిన్ ప్రతి గడిని తాకుతూ వెళ్తోంది...";
+          el("turnSubText").textContent = t("turnSubMoving");
         } else if (state.phase === "ended") {
-          el("turnSubText").textContent = `🏆 ${state.players[state.winnerId].name} గెలిచారు!`;
+          el("turnSubText").textContent = `🏆 ${state.players[state.winnerId].name} ${t("turnSubWon")}`;
         } else if (state.mode === "online" && !humanCanAct && p.mode === "human") {
-          el("turnSubText").textContent = `${p.name} వంతు కోసం వేచి చూస్తోంది...`;
+          el("turnSubText").textContent = `${t("turnSubWaitingFor")} ${p.name}...`;
         } else if (state.phase === "await_throw") {
-          el("turnSubText").textContent = p.mode === "bot" ? "బాట్ గవ్వలు వేస్తోంది..." : "మీ వంతు! గవ్వలు వేయండి";
+          el("turnSubText").textContent = p.mode === "bot" ? t("turnSubBotThrow") : t("turnSubYourThrow");
         } else {
-          el("turnSubText").textContent = p.mode === "bot" ? "బాట్ కాయిన్ కదుపుతోంది..." : "కాయిన్ ఎంచుకోండి లేదా లోపలికి దింపండి";
+          el("turnSubText").textContent = p.mode === "bot" ? t("turnSubBotMove") : t("turnSubYourMove");
         }
 
         const sb = el("streakBadge");
         if (state.streakCount === 2) {
           sb.className = "streak-pill danger";
-          sb.textContent = `⚠️ ${state.streakNum} × 2! మరోసారి పడితే మిస్`;
+          sb.textContent = `⚠️ ${state.streakNum} × 2! ${t("streakDangerSuffix")}`;
         } else if (state.streakCount === 1) {
           sb.className = "streak-pill";
-          sb.textContent = `స్పెషల్: ${state.streakNum} (1/3)`;
+          sb.textContent = `${t("streakSpecialLabel")}: ${state.streakNum} (1/3)`;
         } else {
           sb.className = "streak-pill";
           sb.textContent = `Turn #${state.turnNumber}`;
         }
 
         if (isAnimating && state.phase === "await_throw") {
-          el("rollTitle").textContent = "గవ్వలు తిరుగుతున్నాయి...";
+          el("rollTitle").textContent = t("rollTitleRolling");
           el("rollSub").textContent = "Physics collision & friction settling";
         } else if (state.lastThrow) {
-          const t = state.lastThrow;
-          const entryN = cfg.entryMap[t.steps] || 0;
-          el("rollTitle").textContent = `${t.te} (${t.steps})${t.busted ? " — టర్న్ మిస్!" : t.extraTurn ? " • ఎక్స్‌ట్రా టర్న్!" : ""}`;
+          const lt = state.lastThrow;
+          const entryN = cfg.entryMap[lt.steps] || 0;
+          el("rollTitle").textContent = `${outcomeName(lt)} (${lt.steps})${lt.busted ? ` — ${t("rollTitleBusted")}` : lt.extraTurn ? ` • ${t("rollTitleExtra")}` : ""}`;
           el("rollSub").textContent = entryN > 0
-            ? `${t.openCount} వెల్లకిలా • హోమ్ నుండి ${entryN} కాయిన్(ల) ఎంట్రీ`
-            : `${t.openCount} వెల్లకిలా • కదిలే కాయిన్స్ మాత్రమే`;
+            ? `${lt.openCount} ${t("rollSubOpen")} • ${entryN} ${t("rollSubEntry")}`
+            : `${lt.openCount} ${t("rollSubOpen")} • ${t("rollSubMoveOnly")}`;
         } else {
-          el("rollTitle").textContent = "గవ్వలు వేయడానికి సిద్ధం";
-          el("rollSub").textContent = humanCanAct ? 'Tap Tray / Throw button or press Space' : `Waiting for ${p.name}`;
+          el("rollTitle").textContent = t("rollTitleReady");
+          el("rollSub").textContent = humanCanAct ? t("rollSubTapReady") : `${t("rollSubWaiting")} ${p.name}`;
         }
 
         el("btnThrow").disabled = !(state.phase === "await_throw" && humanCanAct);
         const relBtn = el("btnRelease");
         if (state.phase === "await_move" && humanCanAct && legal.canRelease > 0) {
           relBtn.style.display = "inline-flex";
-          relBtn.textContent = `✨ ${legal.canRelease} కాయిన్(లు) దింపు`;
+          relBtn.textContent = `✨ ${t("releaseBtnFmt", { n: legal.canRelease })}`;
         } else {
           relBtn.style.display = "none";
         }
@@ -4116,8 +4712,8 @@
               <span>${finN}/${cfg.coinsPerPlayer} ★</span>
             </div>
             <div class="score-meta">
-              <span>ఇంట్లో: ${homeN}</span>
-              <span>కట్స్: ${po.cuts} • ${po.hasCaptured || !state.captureGate ? "🔓" : "🔒"}</span>
+              <span>${t("scoreHome")}: ${homeN}</span>
+              <span>${t("scoreCuts")}: ${po.cuts} • ${po.hasCaptured || !state.captureGate ? "🔓" : "🔒"}</span>
             </div>
           `;
           sg.appendChild(tile);
@@ -4133,14 +4729,28 @@
 
         if (!isAnimating && state.phase === "ended" && state.winnerId) {
           const winP = state.players[state.winnerId];
-          el("winTitle").textContent = `🏆 ${winP.name} గెలిచారు!`;
-          el("winSub").textContent = `${cfg.labelTe} • ${state.turnNumber} టర్న్లు • ${winP.cuts} కటింగ్స్`;
+          const st = ensureStats(state);
+          const durMs = (st.endTime || Date.now()) - (st.startTime || Date.now());
+          el("winTitle").textContent = `🏆 ${winP.name} ${t("turnSubWon")}`;
+          el("winSub").textContent = `${modeLabel(cfg)} • ${state.turnNumber} ${t("winTurns")}`;
+          const statsBox = el("winStats");
+          if (statsBox) {
+            statsBox.innerHTML = `
+              <div class="match-stat"><span class="match-stat-val">${esc(formatDuration(durMs))}</span><span class="match-stat-lbl">${esc(t("statDuration"))}</span></div>
+              <div class="match-stat"><span class="match-stat-val">${st.throws}</span><span class="match-stat-lbl">${esc(t("statThrows"))}</span></div>
+              <div class="match-stat"><span class="match-stat-val">${st.cuts}</span><span class="match-stat-lbl">${esc(t("statCuts"))}</span></div>
+              <div class="match-stat"><span class="match-stat-val">${st.extraTurns}</span><span class="match-stat-lbl">${esc(t("statExtraTurns"))}</span></div>
+            `;
+          }
+          const rematchBtn = el("btnWinnerRematch");
+          if (rematchBtn) rematchBtn.style.display = state.mode === "local" ? "inline-flex" : "none";
           el("btnWinRestart").style.display = (state.mode === "local" || Net.isHost) ? "inline-flex" : "none";
           if (!el("modalWinner").classList.contains("open")) {
             el("modalWinner").classList.add("open");
             if (state.mode === "online") launchConfetti();
           }
         }
+        syncTurnTimer();
       }
 
       /* =========================================================
@@ -4176,6 +4786,7 @@
 
       function onThrow() {
         if (!canLocalHumanAct() || state.phase !== "await_throw") return;
+        triggerHaptic(18);
         if (state.mode === "online") {
           if (Net.isHost) hostRunOnlineThrow();
           else guestSend({ type: "REQ_THROW" });
@@ -4194,17 +4805,30 @@
         }
       }
 
-      function startNewMatch() {
-        const active = SEAT_ORDER.filter(sid => setupDraft[sid].mode !== "off").length;
+      function startNewMatch(overrideCfg = null) {
+        const useOverride = Boolean(overrideCfg && typeof overrideCfg === "object" && overrideCfg.draft && overrideCfg.size);
+        const draftToUse = useOverride ? overrideCfg.draft : setupDraft;
+        const sizeToUse = useOverride ? overrideCfg.size : chosenSize;
+        const active = SEAT_ORDER.filter(sid => draftToUse[sid] && draftToUse[sid].mode !== "off").length;
         if (active < 2) {
-          el("setupErr").textContent = "కనీసం ఇద్దరు ఆటగాళ్ళను ఎంచుకోండి (Select at least 2 players).";
+          el("setupErr").textContent = t("setupMinPlayers");
           return;
         }
         el("setupErr").textContent = "";
         stopAllTimers();
         selectedCoinId = null;
         el("modalWinner").classList.remove("open");
-        state = createMatchState(setupDraft, chosenSize, "local");
+        state = createMatchState(draftToUse, sizeToUse, "local", useOverride ? overrideCfg.opts : null);
+        lastMatchConfig = {
+          size: state.size,
+          draft: JSON.parse(JSON.stringify(draftToUse)),
+          opts: {
+            surface: state.surface,
+            captureGate: state.captureGate,
+            exactFinish: state.exactFinish,
+            turnTimerSec: state.turnTimerSec
+          }
+        };
         persistActiveGame();
         buildMugguGrid();
         showScreen("game");
@@ -4212,6 +4836,29 @@
         ensureCowrieNodes([1, 0, 1, 0]);
         renderGame();
         scheduleBot();
+      }
+
+      function rematchLastMatch() {
+        if (state && state.mode === "online" && Net.isHost) {
+          startOnlineMatchAsHost();
+          return;
+        }
+        if (lastMatchConfig) {
+          startNewMatch(lastMatchConfig);
+        } else if (state && state.mode === "local") {
+          const rebuiltDraft = {};
+          SEAT_ORDER.forEach(sid => {
+            const p = state.players[sid];
+            rebuiltDraft[sid] = p ? { name: p.name, token: p.token, mode: p.mode } : { name: SEATS[sid].en, token: "chinta", mode: "off" };
+          });
+          startNewMatch({
+            size: state.size,
+            draft: rebuiltDraft,
+            opts: { surface: state.surface, captureGate: state.captureGate, exactFinish: state.exactFinish, turnTimerSec: state.turnTimerSec || 0 }
+          });
+        } else {
+          startNewMatch();
+        }
       }
 
       function launchQuick2P() {
@@ -4235,7 +4882,7 @@
       /* Browser Online/Offline Listeners */
       window.addEventListener("offline", () => {
         if (Net.roomCode && !Net.userLeftExplicitly) {
-          handleNetworkLost("ఇంటర్నెట్ ఆఫ్ అయింది — ఆట సేవ్ చేయబడింది. నెట్‌వర్క్ రాగానే ఆటో-రీజాయిన్ అవుతుంది!");
+          handleNetworkLost(t("netOfflineSaved"));
         }
       });
 
@@ -4334,7 +4981,7 @@
         el("modeBtn5").classList.remove("selected");
       });
 
-      el("btnStartMatch").addEventListener("click", startNewMatch);
+      el("btnStartMatch").addEventListener("click", () => startNewMatch());
       el("btnQuick2P").addEventListener("click", launchQuick2P);
       el("btnQuickSolo").addEventListener("click", launchQuickSolo);
 
@@ -4353,12 +5000,23 @@
       });
 
       el("btnRestart").addEventListener("click", () => {
+        const doRestart = () => {
+          if (state && state.mode === "online" && Net.isHost) startOnlineMatchAsHost();
+          else rematchLastMatch();
+        };
         if (state && state.phase !== "ended" && state.turnNumber > 1) {
-          if (!confirm("ఆటను మళ్ళీ మొదటి నుండి ప్రారంభించాలా? (Restart match?)")) return;
+          openConfirmModal({
+            title: t("confirmRestartTitle"),
+            message: t("confirmRestartMsg"),
+            confirmLabel: t("navRestart"),
+            onConfirm: doRestart
+          });
+          return;
         }
-        if (state && state.mode === "online" && Net.isHost) startOnlineMatchAsHost();
-        else startNewMatch();
+        doRestart();
       });
+
+      el("btnWinnerRematch").addEventListener("click", rematchLastMatch);
 
       el("btnWinRestart").addEventListener("click", () => {
         if (state && state.mode === "online" && Net.isHost) startOnlineMatchAsHost();
@@ -4391,17 +5049,50 @@
       el("btnLeaderboard").addEventListener("click", () => {
         renderLeaderboard();
         el("modalLeaderboard").classList.add("open");
+        syncTurnTimer();
       });
-      el("btnCloseLb").addEventListener("click", () => el("modalLeaderboard").classList.remove("open"));
+      el("btnCloseLb").addEventListener("click", () => {
+        el("modalLeaderboard").classList.remove("open");
+        syncTurnTimer();
+      });
       el("btnClearLb").addEventListener("click", () => {
-        if (confirm("లీడర్‌బోర్డ్ రికార్డులన్నీ తొలగించాలా? (Clear leaderboard?)")) {
-          safeWriteJSON(LB_KEY, {});
-          renderLeaderboard();
-        }
+        openConfirmModal({
+          title: t("confirmClearLbTitle"),
+          message: t("confirmClearLbMsg"),
+          confirmLabel: t("btnResetLb"),
+          onConfirm: () => {
+            safeWriteJSON(LB_KEY, {});
+            renderLeaderboard();
+          }
+        });
       });
 
-      el("btnRules").addEventListener("click", () => el("modalRules").classList.add("open"));
-      el("btnCloseRules").addEventListener("click", () => el("modalRules").classList.remove("open"));
+      el("btnRules").addEventListener("click", () => {
+        el("modalRules").classList.add("open");
+        syncTurnTimer();
+      });
+      el("btnCloseRules").addEventListener("click", () => {
+        el("modalRules").classList.remove("open");
+        syncTurnTimer();
+      });
+
+      el("btnConfirmCancel").addEventListener("click", closeConfirmModal);
+      el("btnConfirmOk").addEventListener("click", () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      });
+
+      ["modalLeaderboard", "modalRules", "modalConfirm"].forEach(id => {
+        el(id).addEventListener("click", e => {
+          if (e.target !== el(id)) return;
+          if (id === "modalConfirm") closeConfirmModal();
+          else {
+            el(id).classList.remove("open");
+            syncTurnTimer();
+          }
+        });
+      });
 
       el("btnSound").setAttribute("aria-pressed", "true");
       el("btnSound").addEventListener("click", () => {
@@ -4411,13 +5102,20 @@
       });
 
       /* Online Lobby UI bindings */
-      function populateNetTokenSelect() {
+      function populateNetTokenSelect(preserve = false) {
         const sel = el("netPlayerToken");
-        sel.innerHTML = TOKEN_KEYS.map(tk => `<option value="${tk}">${TOKENS[tk].te}</option>`).join("");
-        el("netTokenPreview").innerHTML = TOKENS[sel.value].svg();
-        sel.addEventListener("change", () => {
-          el("netTokenPreview").innerHTML = TOKENS[sel.value].svg();
-        });
+        const prevVal = preserve ? sel.value : "";
+        sel.innerHTML = TOKEN_KEYS.map(tk => `<option value="${tk}">${tokenName(tk)}</option>`).join("");
+        if (preserve && TOKENS[prevVal]) sel.value = prevVal;
+        const drawPrev = () => {
+          const tok = TOKENS[sel.value] || TOKENS[TOKEN_KEYS[0]];
+          el("netTokenPreview").innerHTML = tok.svg();
+        };
+        drawPrev();
+        if (!sel.dataset.boundChange) {
+          sel.dataset.boundChange = "1";
+          sel.addEventListener("change", drawPrev);
+        }
       }
 
       el("btnCreateOnlineRoom").addEventListener("click", () => openHostPeer(genRoomCode(), false));
@@ -4433,12 +5131,12 @@
       el("btnCopyRoomCode").addEventListener("click", () => {
         if (!Net.roomCode) return;
         const btn = el("btnCopyRoomCode");
-        if (!navigator.clipboard?.writeText) { btn.textContent = "⚠ Copy manually"; setTimeout(() => { btn.textContent = t("btnCopyCode"); }, 1400); return; }
+        if (!navigator.clipboard?.writeText) { btn.textContent = t("copyManual"); setTimeout(() => { btn.textContent = t("btnCopyCode"); }, 1400); return; }
         navigator.clipboard.writeText(Net.roomCode).then(() => {
-          btn.textContent = "✓ Copied!";
+          btn.textContent = t("copiedOk");
           setTimeout(() => { btn.textContent = t("btnCopyCode"); }, 1400);
         }).catch(() => {
-          btn.textContent = "⚠ Copy manually";
+          btn.textContent = t("copyManual");
           setTimeout(() => { btn.textContent = t("btnCopyCode"); }, 1400);
         });
       });
@@ -4448,21 +5146,26 @@
         const btn = el("btnCopyInviteLink");
         const base = window.location.href.split("?")[0];
         const link = `${base}?room=${Net.roomCode}`;
-        if (!navigator.clipboard?.writeText) { btn.textContent = "⚠ Copy manually"; setTimeout(() => { btn.textContent = t("btnCopyLink"); }, 1400); return; }
+        if (!navigator.clipboard?.writeText) { btn.textContent = t("copyManual"); setTimeout(() => { btn.textContent = t("btnCopyLink"); }, 1400); return; }
         navigator.clipboard.writeText(link).then(() => {
-          btn.textContent = "✓ Link Copied!";
+          btn.textContent = t("copiedLinkOk");
           setTimeout(() => { btn.textContent = t("btnCopyLink"); }, 1400);
         }).catch(() => {
-          btn.textContent = "⚠ Copy manually";
+          btn.textContent = t("copyManual");
           setTimeout(() => { btn.textContent = t("btnCopyLink"); }, 1400);
         });
       });
 
       document.addEventListener("keydown", e => {
         if (e.key === "Escape") {
+          if (el("modalConfirm").classList.contains("open")) {
+            closeConfirmModal();
+            return;
+          }
           ["modalLeaderboard", "modalRules", "modalWinner"].forEach(id => {
             el(id).classList.remove("open");
           });
+          syncTurnTimer();
           return;
         }
         if ((e.code === "Space" || e.code === "Enter") && el("screen-game").classList.contains("active")) {
@@ -4479,7 +5182,9 @@
       /* Initialize Language, Theme, UI & Auto-Save / Auto-Rejoin */
       initLang();
       initTheme();
+      initHaptics();
       populateNetTokenSelect();
+      document.addEventListener("visibilitychange", syncTurnTimer);
       renderSetupRows();
       ensureCowrieNodes([1, 0, 1, 0]);
       refreshResumeStrip();
@@ -4496,6 +5201,25 @@
             window.addEventListener("load", () => resumeSavedOnlineSession(savedOnline));
           }
         }
+      }
+      if (typeof navigator !== "undefined" && "serviceWorker" in navigator &&
+          typeof location !== "undefined" && (location.protocol === "https:" || location.protocol === "http:")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      if (typeof window !== "undefined") {
+        window.__ASHTA_CHAMMA__ = {
+          MODES, ROUTES_BY_SIZE, COWRIE_OUTCOMES, SEATS, SEAT_ORDER, OPPOSITE_SLOT, SURFACES, I18N,
+          esc, safeReadJSON, safeWriteJSON, createMatchState, isSafe, getStepSequence,
+          getLegalActions, applyThrow, resolveCuts, advanceTurn, chooseBotAction,
+          isKeyThreatened, formatDuration, ensureStats, handlePeerMissing, triggerHaptic,
+          applyLang, t, startNewMatch,
+          getCurrentLang: () => currentLang,
+          getState: () => state,
+          setState: s => { state = s; }
+        };
       }
     })();
   </script>
