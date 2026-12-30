@@ -1142,3 +1142,236 @@ test("No stray Telugu UI literals outside I18N.te/data tables and layout invaria
   assert.match(INDEX_HTML, /\.mud-label\.top[\s\S]{0,160}?transform:\s*none/);
 });
 
+// =========================================================================
+// 12. BATCH #45/#46 TESTS (BOT DIFFICULTY, THREAT RISK, CALLOUT, SHARE, CI)
+// =========================================================================
+test("STEP_PROBS matches binomial 4-cowrie odds and getThreatRisk weights distances accurately", () => {
+  const { api } = loadApp();
+  const { STEP_PROBS } = api;
+
+  // Binomial probabilities for 4 fair cowries (0->8: 1/16, 1->1: 4/16, 2->2: 6/16, 3->3: 4/16, 4->4: 1/16)
+  const sum = STEP_PROBS[1] + STEP_PROBS[2] + STEP_PROBS[3] + STEP_PROBS[4] + STEP_PROBS[8];
+  assert.ok(Math.abs(sum - 1) < 1e-12, `STEP_PROBS sum must equal 1, got ${sum}`);
+  assert.equal(STEP_PROBS[2], 6 / 16);
+  assert.equal(STEP_PROBS[1], 4 / 16);
+  assert.equal(STEP_PROBS[3], 4 / 16);
+  assert.equal(STEP_PROBS[4], 1 / 16);
+  assert.equal(STEP_PROBS[8], 1 / 16);
+  assert.ok(STEP_PROBS[2] > STEP_PROBS[1] && STEP_PROBS[1] === STEP_PROBS[3]);
+  assert.ok(STEP_PROBS[3] > STEP_PROBS[4] && STEP_PROBS[4] === STEP_PROBS[8]);
+
+  // Verify enemy at distances 1, 2, 3, 4, 8 behind a non-safe cell on 5x5
+  const targetKey = "0,1"; // red idx 1, non-safe
+  const blueRoute = api.ROUTES_BY_SIZE[5].blue;
+  const blueTargetIdx = blueRoute.findIndex(([r, c]) => `${r},${c}` === targetKey);
+  assert.ok(blueTargetIdx >= 8, `Expected blueTargetIdx >= 8, got ${blueTargetIdx}`);
+
+  const riskAtDist = dist => {
+    const st = api.createMatchState(
+      makeDraft({ red: { mode: "human" }, blue: { mode: "human" } }),
+      5,
+      "local",
+      { captureGate: false, exactFinish: true }
+    );
+    st.players.blue.coins[0].status = "active";
+    st.players.blue.coins[0].routeIndex = blueTargetIdx - dist;
+    api.setState(st);
+    return api.getThreatRisk("red", targetKey);
+  };
+
+  const r1 = riskAtDist(1);
+  const r2 = riskAtDist(2);
+  const r3 = riskAtDist(3);
+  const r4 = riskAtDist(4);
+  const r8 = riskAtDist(8);
+  assert.equal(r1, 4 / 16);
+  assert.equal(r2, 6 / 16);
+  assert.equal(r3, 4 / 16);
+  assert.equal(r4, 1 / 16);
+  assert.equal(r8, 1 / 16);
+  assert.ok(r2 > r1 && r1 === r3 && r3 > r4 && r4 === r8);
+
+  // Safe squares always have 0 threat risk
+  assert.equal(api.getThreatRisk("red", "0,2"), 0);
+  assert.equal(api.getThreatRisk("red", "2,2"), 0);
+});
+
+test("Bot difficulty levels (easy, medium, hard) stay legal and hard minimizes probability-weighted risk", () => {
+  const { api } = loadApp();
+
+  // createMatchState persists botDifficulty option
+  const hardCfg = api.createMatchState(
+    makeDraft({ red: { mode: "bot" }, blue: { mode: "human" } }),
+    5,
+    "local",
+    { botDifficulty: "hard", captureGate: false, exactFinish: true }
+  );
+  assert.equal(hardCfg.botDifficulty, "hard");
+  api.setState(hardCfg);
+
+  // Hard bot prefers low-risk cell (dist=4, p=1/16) over high-risk cell (dist=2, p=6/16)
+  const blueRoute = api.ROUTES_BY_SIZE[5].blue;
+  const blueIdx = 1; // "4,1"
+  const highRiskKey = `${blueRoute[blueIdx + 2][0]},${blueRoute[blueIdx + 2][1]}`; // "3,0" (dist 2, non-safe)
+  const lowRiskKey = `${blueRoute[blueIdx + 4][0]},${blueRoute[blueIdx + 4][1]}`;  // "1,0" (dist 4, non-safe)
+  assert.equal(api.isSafe(highRiskKey), false);
+  assert.equal(api.isSafe(lowRiskKey), false);
+
+  const redHighFrom = findRouteIndex(api, 5, "red", highRiskKey) - 2;
+  const redLowFrom = findRouteIndex(api, 5, "red", lowRiskKey) - 2;
+  // Ensure both start indices are valid active outer indices (not overlapping)
+  assert.ok(redHighFrom >= 0 && redLowFrom >= 0 && redHighFrom !== redLowFrom);
+
+  const stRisk = api.createMatchState(
+    makeDraft({ red: { mode: "bot" }, blue: { mode: "human" } }),
+    5,
+    "local",
+    { botDifficulty: "hard", captureGate: true, exactFinish: true }
+  );
+  stRisk.players.blue.coins[0].status = "active";
+  stRisk.players.blue.coins[0].routeIndex = blueIdx;
+  stRisk.players.red.coins[0].status = "active";
+  stRisk.players.red.coins[0].routeIndex = redHighFrom; // +2 -> highRiskKey (p=6/16)
+  stRisk.players.red.coins[1].status = "active";
+  stRisk.players.red.coins[1].routeIndex = redLowFrom;  // +2 -> lowRiskKey (p=1/16)
+  api.setState(stRisk);
+  api.applyThrow([1, 1, 0, 0]); // roll 2
+  assert.ok(api.getThreatRisk("red", highRiskKey) > api.getThreatRisk("red", lowRiskKey));
+  assert.deepEqual(plain(api.chooseBotAction("hard")), { kind: "move", coinId: "red-2" });
+
+  // Hard bot still prioritizes exact finish over everything else
+  const stFin = api.createMatchState(
+    makeDraft({ red: { mode: "bot" }, blue: { mode: "human" } }),
+    5,
+    "local",
+    { botDifficulty: "hard", captureGate: false, exactFinish: true }
+  );
+  stFin.players.red.coins[0].status = "active";
+  stFin.players.red.coins[0].routeIndex = 23;
+  stFin.players.red.coins[1].status = "active";
+  stFin.players.red.coins[1].routeIndex = 5;
+  api.setState(stFin);
+  api.applyThrow([1, 0, 0, 0]);
+  assert.deepEqual(plain(api.chooseBotAction("hard")), { kind: "move", coinId: "red-1" });
+
+  // Hard bot prioritizes capture over safe normal move
+  const stCap = api.createMatchState(
+    makeDraft({ red: { mode: "bot" }, blue: { mode: "human" } }),
+    5,
+    "local",
+    { botDifficulty: "hard", captureGate: true, exactFinish: true }
+  );
+  stCap.players.red.coins[0].status = "active";
+  stCap.players.red.coins[0].routeIndex = 1; // +2 -> "1,0" captures blue
+  stCap.players.red.coins[1].status = "active";
+  stCap.players.red.coins[1].routeIndex = 2; // +2 -> "2,0" safe
+  stCap.players.blue.coins[0].status = "active";
+  stCap.players.blue.coins[0].routeIndex = findRouteIndex(api, 5, "blue", "1,0");
+  api.setState(stCap);
+  api.applyThrow([1, 1, 0, 0]);
+  assert.deepEqual(plain(api.chooseBotAction("hard")), { kind: "move", coinId: "red-1" });
+
+  // Deterministic fuzz across 5x5 & 7x7 for all 3 difficulties: never illegal
+  let seed = 1337;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 0x100000000; };
+  const shellOpts = [[1,0,0,0], [1,1,0,0], [1,1,1,0], [1,1,1,1], [0,0,0,0]];
+  for (const diff of ["easy", "medium", "hard"]) {
+    for (const size of [5, 7]) {
+      const cfg = api.MODES[size];
+      for (let trial = 0; trial < 25; trial++) {
+        const fz = api.createMatchState(
+          makeDraft({ red: { mode: "bot" }, yellow: { mode: "bot" }, blue: { mode: "bot" }, green: { mode: "bot" } }),
+          size,
+          "local",
+          { botDifficulty: diff, captureGate: trial % 2 === 0, exactFinish: trial % 3 !== 0 }
+        );
+        fz.activeOrder.forEach(sid => {
+          const pl = fz.players[sid];
+          pl.hasCaptured = rand() > 0.5;
+          pl.coins.forEach(c => {
+            const r = rand();
+            if (r < 0.3) { c.status = "home"; c.routeIndex = null; }
+            else if (r < 0.85) { c.status = "active"; c.routeIndex = Math.floor(rand() * cfg.finishIndex); }
+            else { c.status = "finished"; c.routeIndex = cfg.finishIndex; }
+          });
+        });
+        fz.turnIndex = Math.floor(rand() * 4);
+        api.setState(fz);
+        api.applyThrow(shellOpts[Math.floor(rand() * shellOpts.length)]);
+        if (fz.phase !== "await_move") continue;
+        const legal = api.getLegalActions();
+        const action = api.chooseBotAction(diff, rand);
+        assert.ok(action, `Bot(${diff}) returned null with legal actions (size=${size}, trial=${trial})`);
+        if (action.kind === "release") {
+          assert.ok(legal.canRelease > 0, `Bot(${diff}) illegal release`);
+        } else if (action.kind === "move") {
+          assert.ok(legal.moves.some(m => m.coinId === action.coinId), `Bot(${diff}) illegal move ${action.coinId}`);
+        } else {
+          assert.fail(`Unknown action kind: ${action.kind}`);
+        }
+      }
+    }
+  }
+});
+
+test("Callout banner, board-shake, share card hooks, bot difficulty control, and absolute social URLs", () => {
+  const { api, byId } = loadApp({ reducedMotion: false });
+
+  // Required DOM IDs exist
+  for (const id of ["calloutBanner", "btnWinnerShare", "winnerShareStatus", "optBotDifficulty"]) {
+    assert.ok(byId.has(id), `Missing expected DOM element #${id}`);
+  }
+  assert.match(INDEX_HTML, /\.board-shake\b/, "Missing .board-shake CSS rule");
+
+  // showCallout populates #calloutBanner; triggerBoardShake toggles .board-shake
+  api.showCallout("Ashta (8)!", "ashta");
+  assert.equal(byId.get("calloutBanner").classList.contains("show"), true);
+  assert.equal(byId.get("calloutBanner").classList.contains("ashta"), true);
+  assert.ok(collectNodeText(byId.get("calloutBanner")).includes("Ashta (8)!"));
+
+  api.triggerBoardShake();
+  assert.equal(byId.get("mugguGrid").classList.contains("board-shake"), true);
+
+  // Reduced motion suppresses board-shake
+  const rm = loadApp({ reducedMotion: true });
+  rm.api.triggerBoardShake();
+  assert.equal(rm.byId.get("mugguGrid").classList.contains("board-shake"), false);
+
+  // buildResultCardData returns complete summary for ended match and null when ongoing
+  const st = api.createMatchState(makeDraft({ red: { mode: "human" }, blue: { mode: "human" } }), 5, "local");
+  assert.equal(api.buildResultCardData(st), null);
+  st.winnerId = "red";
+  st.phase = "ended";
+  st.stats.throws = 12;
+  st.stats.cuts = 3;
+  st.stats.extraTurns = 4;
+  st.stats.endTime = st.stats.startTime + 65000;
+  const card = plain(api.buildResultCardData(st));
+  assert.equal(card.winnerName, "Red");
+  assert.equal(card.size, 5);
+  assert.equal(card.throws, 12);
+  assert.equal(card.cuts, 3);
+  assert.equal(card.extraTurns, 4);
+  assert.equal(card.duration, "1:05");
+  assert.ok(card.footer.length > 0);
+
+  // Absolute canonical / Open Graph / Twitter metadata
+  const base = "https://swamyv21-beep.github.io/ASHTA-CHAMMA/";
+  assert.match(INDEX_HTML, new RegExp(`<link[^>]*rel="canonical"[^>]*href="${base.replace(/\./g, "\\.")}"`, "i"));
+  assert.match(INDEX_HTML, new RegExp(`<meta[^>]*property="og:url"[^>]*content="${base.replace(/\./g, "\\.")}"`, "i"));
+  assert.match(INDEX_HTML, new RegExp(`<meta[^>]*property="og:image"[^>]*content="${base.replace(/\./g, "\\.")}assets/og-image\\.png"`, "i"));
+  assert.match(INDEX_HTML, new RegExp(`<meta[^>]*name="twitter:image"[^>]*content="${base.replace(/\./g, "\\.")}assets/og-image\\.png"`, "i"));
+});
+
+test("GitHub Actions CI workflow exists and validates sw.js and rules.test.mjs", () => {
+  const wfPath = path.join(REPO_ROOT, ".github", "workflows", "test.yml");
+  assert.ok(fs.existsSync(wfPath), ".github/workflows/test.yml missing");
+  const wf = fs.readFileSync(wfPath, "utf8");
+  assert.match(wf, /permissions:\s*[\s\S]*contents:\s*read/);
+  assert.match(wf, /node\s+--check\s+sw\.js/);
+  assert.match(wf, /node\s+--test\s+tests\/rules\.test\.mjs/);
+  assert.match(wf, /push:/);
+  assert.match(wf, /pull_request:/);
+});
+
+

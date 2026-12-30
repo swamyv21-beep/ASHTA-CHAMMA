@@ -1,0 +1,45 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check service worker syntax
+        run: node --check sw.js
+
+      - name: Check inline script syntax in index.html
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const scripts = [...html.matchAll(/<script(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)];
+            if (scripts.length === 0) throw new Error("No inline <script> found in index.html");
+            scripts.forEach((m, i) => {
+              const out = `/tmp/ashta-chamma-inline-${i}.js`;
+              fs.writeFileSync(out, m[1], "utf8");
+            });
+            console.log(`Extracted ${scripts.length} inline script(s)`);
+          '
+          for f in /tmp/ashta-chamma-inline-*.js; do
+            node --check "$f"
+          done
+
+      - name: Run unit and integrity tests
+        run: node --test tests/rules.test.mjs

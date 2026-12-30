@@ -16,12 +16,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700;800;900&display=swap" rel="stylesheet" />
   <meta name="description" content="Traditional 5x5 and 7x7 Ashta Chamma board game with physics cowries, local/bot modes, dark/mud themes, Telugu/English toggle, turn timer, haptics, auto-save, and PeerJS online rooms." />
+  <link rel="canonical" href="https://swamyv21-beep.github.io/ASHTA-CHAMMA/" />
   <meta property="og:title" content="SwamiVerse Presents: అష్ట చెమ్మా (Ashta Chamma)" />
   <meta property="og:description" content="Traditional 5x5 and 7x7 Ashta Chamma board game with physics cowries, local/bot modes, dark/mud themes, Telugu/English toggle, turn timer, haptics, auto-save, and PeerJS online rooms." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="./assets/og-image.png" />
+  <meta property="og:url" content="https://swamyv21-beep.github.io/ASHTA-CHAMMA/" />
+  <meta property="og:image" content="https://swamyv21-beep.github.io/ASHTA-CHAMMA/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="./assets/og-image.png" />
+  <meta name="twitter:image" content="https://swamyv21-beep.github.io/ASHTA-CHAMMA/assets/og-image.png" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous" defer></script>
   <style>
     :root,
@@ -1302,6 +1304,68 @@
       margin-top: 2px;
     }
 
+    .callout-banner {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .callout-banner.show {
+      display: grid;
+    }
+
+    .callout-pill {
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: clamp(1.1rem, 2.8vw, 1.75rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #291608;
+      background: linear-gradient(135deg, #ffe08a, #f5c25b 55%, #d9911f);
+      border: 3px solid #fff4cc;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58), 0 0 24px rgba(245, 194, 91, 0.55);
+      animation: calloutPop 1.05s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .callout-banner.cut .callout-pill {
+      color: #fff;
+      background: linear-gradient(135deg, #ff6b6b, #d32f2f 60%, #8e1818);
+      border-color: #ffd6d6;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 28px rgba(229, 57, 53, 0.65);
+    }
+
+    .callout-banner.home .callout-pill {
+      color: #fff;
+      background: linear-gradient(135deg, #66bb6a, #2e7d32 60%, #1b5e20);
+      border-color: #c8f7cb;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 24px rgba(67, 160, 71, 0.55);
+    }
+
+    @keyframes calloutPop {
+      0% { opacity: 0; transform: scale(0.55) translateY(8px); }
+      18% { opacity: 1; transform: scale(1.08) translateY(0); }
+      30% { opacity: 1; transform: scale(1); }
+      78% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.92) translateY(-10px); }
+    }
+
+    .muggu-grid.board-shake {
+      animation: boardShake 0.34s ease-out;
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      18% { transform: translate3d(-5px, 2px, 0); }
+      36% { transform: translate3d(5px, -2px, 0); }
+      54% { transform: translate3d(-3px, -1px, 0); }
+      72% { transform: translate3d(3px, 1px, 0); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1546,6 +1610,18 @@
 
           <div class="rule-toggle">
             <div class="rule-toggle-text">
+              <strong data-i18n="lblBotDifficulty">Bot Difficulty</strong>
+              <div class="rule-toggle-hint" data-i18n="lblBotDifficultyHint">Easy, Medium, or Hard AI</div>
+            </div>
+            <select id="optBotDifficulty" class="rule-select" aria-label="Bot difficulty">
+              <option value="easy" data-i18n="diffEasy">Easy</option>
+              <option value="medium" selected data-i18n="diffMedium">Medium</option>
+              <option value="hard" data-i18n="diffHard">Hard</option>
+            </select>
+          </div>
+
+          <div class="rule-toggle">
+            <div class="rule-toggle-text">
               <strong data-i18n="lblTurnTimer">Turn Timer</strong>
               <div class="rule-toggle-hint" data-i18n="lblTurnTimerHint">Auto-play on timeout (local/bot)</div>
             </div>
@@ -1671,6 +1747,7 @@
           <div class="home-pocket bottom" id="pocket-blue"></div>
 
           <div class="muggu-grid size-5" id="mugguGrid" role="grid" aria-label="Muggu Ashta Chamma Board"></div>
+          <div class="callout-banner" id="calloutBanner" aria-live="polite" aria-atomic="true"></div>
         </div>
 
         <div class="hud-stack">
@@ -1769,10 +1846,12 @@
       <div class="match-stats-grid" id="winStats"></div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="btn btn-primary" id="btnWinnerRematch" data-i18n="btnRematch">↻ Rematch</button>
+        <button class="btn" id="btnWinnerShare" data-i18n="btnShareResult">📸 Share Result</button>
         <button class="btn" id="btnWinRestart" data-i18n="btnPlayAgain">↻ Play Again</button>
         <button class="btn" id="btnWinLb" data-i18n="navLeaderboard">🏆 Ranks</button>
         <button class="btn" id="btnWinHome" data-i18n="navHome">🏠 Home</button>
       </div>
+      <p id="winnerShareStatus" role="status" aria-live="polite" style="font-size:0.8rem;color:var(--gold);min-height:1.1em;margin:10px 0 0;"></p>
     </div>
   </div>
 
@@ -1988,7 +2067,24 @@
           netConnErr: "Network error — reconnecting...",
           netRetryingRoom: "Retrying room {code}...",
           netRejoinedBanner: "reconnected!",
-          setupMinPlayers: "Select at least 2 players."
+          setupMinPlayers: "Select at least 2 players.",
+          lblBotDifficulty: "Bot Difficulty",
+          lblBotDifficultyHint: "Easy, Medium, or Hard AI",
+          diffEasy: "Easy",
+          diffMedium: "Medium",
+          diffHard: "Hard",
+          calloutAshta: "Ashta (8)!",
+          calloutChamma: "Chamma (4)!",
+          calloutCut: "Cut!",
+          calloutHome: "Home!",
+          btnShareResult: "📸 Share Result",
+          shareSharedOk: "Shared!",
+          shareDownloadedOk: "Image downloaded!",
+          shareFailed: "Could not share result image.",
+          shareCardFooter: "swamyv21-beep.github.io/ASHTA-CHAMMA",
+          shareCardWins: "wins!",
+          netTimeoutBadge: "🔴 Timed out",
+          netGuestTimeoutErr: "Connection timed out (NAT/firewall may block P2P). Check room code, retry, or configure Custom TURN."
         },
         te: {
           brandTitle: "అష్ట చెమ్మా",
@@ -2174,7 +2270,24 @@
           netConnErr: "నెట్‌వర్క్ కనెక్షన్ లోపం — మళ్ళీ కనెక్ట్ అవుతోంది...",
           netRetryingRoom: "రూమ్ {code} కోసం మళ్ళీ ప్రయత్నిస్తోంది...",
           netRejoinedBanner: "మళ్ళీ కనెక్ట్ అయ్యారు!",
-          setupMinPlayers: "కనీసం ఇద్దరు ఆటగాళ్ళను ఎంచుకోండి."
+          setupMinPlayers: "కనీసం ఇద్దరు ఆటగాళ్ళను ఎంచుకోండి.",
+          lblBotDifficulty: "బాట్ స్థాయి",
+          lblBotDifficultyHint: "సులభం, మధ్యస్థం, లేదా కష్టం AI",
+          diffEasy: "సులభం",
+          diffMedium: "మధ్యస్థం",
+          diffHard: "కష్టం",
+          calloutAshta: "అష్ట (8)!",
+          calloutChamma: "చెమ్మా (4)!",
+          calloutCut: "కట్!",
+          calloutHome: "గమ్యం!",
+          btnShareResult: "📸 ఫలితం షేర్",
+          shareSharedOk: "షేర్ అయింది!",
+          shareDownloadedOk: "చిత్రం డౌన్‌లోడ్ అయింది!",
+          shareFailed: "ఫలిత చిత్రాన్ని షేర్ చేయలేకపోయాము.",
+          shareCardFooter: "swamyv21-beep.github.io/ASHTA-CHAMMA",
+          shareCardWins: "గెలిచారు!",
+          netTimeoutBadge: "🔴 సమయం ముగిసింది",
+          netGuestTimeoutErr: "కనెక్షన్ సమయం ముగిసింది (NAT/ఫైర్‌వాల్ P2Pని బ్లాక్ చేయవచ్చు). రూమ్ కోడ్ తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి లేదా Custom TURN సెట్ చేయండి."
         }
       };
 
@@ -2283,6 +2396,24 @@
          0a-2. MOBILE HAPTICS (OPT-IN & REDUCED-MOTION SAFE)
          ========================================================= */
       const HAPTICS_KEY = "swamiverse_ac_haptics_v1";
+      const BOT_DIFF_KEY = "swamiverse_ac_bot_diff_v1";
+
+      function initBotDifficulty() {
+        const sel = document.getElementById("optBotDifficulty");
+        if (!sel) return;
+        let saved = null;
+        try { saved = localStorage.getItem(BOT_DIFF_KEY); } catch {}
+        if (saved === "easy" || saved === "medium" || saved === "hard") {
+          sel.value = saved;
+        } else {
+          sel.value = "medium";
+        }
+        sel.addEventListener("change", () => {
+          const val = (sel.value === "easy" || sel.value === "hard") ? sel.value : "medium";
+          sel.value = val;
+          try { localStorage.setItem(BOT_DIFF_KEY, val); } catch {}
+        });
+      }
 
       function initHaptics() {
         const toggle = document.getElementById("optHaptics");
@@ -2563,6 +2694,16 @@
         0: { steps: 8, te: "అష్ట",          en: "Ashta",  special: true, extraTurn: true  }
       };
 
+      // Exact binomial outcome probabilities for 4 fair cowrie shells (denominator 16):
+      // 0 open -> 8 (1/16), 1 open -> 1 (4/16), 2 open -> 2 (6/16), 3 open -> 3 (4/16), 4 open -> 4 (1/16)
+      const STEP_PROBS = {
+        1: 4 / 16,
+        2: 6 / 16,
+        3: 4 / 16,
+        4: 1 / 16,
+        8: 1 / 16
+      };
+
       function safeReadJSON(key) {
         try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
         catch { return null; }
@@ -2621,7 +2762,7 @@
             const vol = Math.max(0.015, Math.min(0.09, intensity * 0.08));
             play(460 + pitchBoost + Math.random() * 190, 0.038, "triangle", vol);
           },
-          stepTouch(pitch = 0) { play(320 + pitch * 28, 0.06, "sine", 0.085); },
+          stepTouch(pitch = 0) { const p = Math.max(0, Math.min(10, pitch)); play(330 + p * 34, 0.065, "sine", 0.085); },
           release() { play(460, 0.08, "sine", 0.075, 0); play(600, 0.09, "sine", 0.07, 0.05); },
           cut()     { play(500, 0.08, "sawtooth", 0.08, 0); play(210, 0.18, "sawtooth", 0.09, 0.08); },
           miss()    { play(280, 0.12, "square", 0.06, 0); play(190, 0.2, "square", 0.06, 0.11); },
@@ -2940,6 +3081,52 @@
       let turnRemainingSec = 0;
       let turnTimerKey = "";
       let lastMatchConfig = null;
+      let calloutTimer = null;
+      let shakeTimer = null;
+
+      function clearCallout() {
+        if (calloutTimer !== null) {
+          clearTimeout(calloutTimer);
+          calloutTimer = null;
+        }
+        const banner = document.getElementById("calloutBanner");
+        if (banner) {
+          banner.className = "callout-banner";
+          banner.innerHTML = "";
+        }
+      }
+
+      function showCallout(text, kind = "") {
+        const banner = document.getElementById("calloutBanner");
+        if (!banner || !text) return;
+        clearCallout();
+        const pill = document.createElement("span");
+        pill.className = "callout-pill";
+        pill.textContent = text;
+        banner.className = `callout-banner show${kind ? ` ${kind}` : ""}`;
+        banner.appendChild(pill);
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        calloutTimer = setTimeout(() => {
+          clearCallout();
+        }, reduced ? 700 : 1080);
+      }
+
+      function triggerBoardShake() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const grid = document.getElementById("mugguGrid");
+        if (!grid) return;
+        if (shakeTimer !== null) {
+          clearTimeout(shakeTimer);
+          shakeTimer = null;
+        }
+        grid.classList.remove("board-shake");
+        void grid.offsetWidth;
+        grid.classList.add("board-shake");
+        shakeTimer = setTimeout(() => {
+          grid.classList.remove("board-shake");
+          shakeTimer = null;
+        }, 360);
+      }
 
       function clearTurnTimer(hideBadge = false) {
         if (turnTimerInterval !== null) {
@@ -2956,6 +3143,15 @@
         clearTimeout(botTimer);
         clearTimeout(animTimer);
         clearTurnTimer(true);
+        clearGuestConnectTimer();
+        setOnlineJoinControlsDisabled(false);
+        clearCallout();
+        if (shakeTimer !== null) {
+          clearTimeout(shakeTimer);
+          shakeTimer = null;
+        }
+        const gridEl = document.getElementById("mugguGrid");
+        if (gridEl) gridEl.classList.remove("board-shake");
         turnTimerKey = "";
         flashTimers.forEach(id => clearTimeout(id));
         flashTimers = [];
@@ -3021,11 +3217,14 @@
         const gateEl = document.getElementById("optCaptureGate");
         const exactEl = document.getElementById("optExactFinish");
         const timerEl = document.getElementById("optTurnTimer");
+        const diffEl = document.getElementById("optBotDifficulty");
         const surface = (opts && opts.surface) ? opts.surface : (surfaceEl ? surfaceEl.value : "mud");
         const captureGate = (opts && typeof opts.captureGate === "boolean") ? opts.captureGate : (gateEl ? gateEl.checked : true);
         const exactFinish = (opts && typeof opts.exactFinish === "boolean") ? opts.exactFinish : (exactEl ? exactEl.checked : true);
         const rawTimer = (opts && typeof opts.turnTimerSec === "number") ? opts.turnTimerSec : Number(timerEl ? timerEl.value : 0);
         const turnTimerSec = (mode === "local" && (rawTimer === 15 || rawTimer === 30)) ? rawTimer : 0;
+        const rawDiff = (opts && opts.botDifficulty) ? opts.botDifficulty : (diffEl ? diffEl.value : "medium");
+        const botDifficulty = (rawDiff === "easy" || rawDiff === "hard") ? rawDiff : "medium";
 
         return {
           mode,
@@ -3034,6 +3233,7 @@
           captureGate,
           exactFinish,
           turnTimerSec,
+          botDifficulty,
           activeOrder,
           slotToPlayer,
           players,
@@ -3137,6 +3337,8 @@
         const openCount = shells.reduce((a, b) => a + b, 0);
         const outcome = COWRIE_OUTCOMES[openCount];
         state.lastThrow = { shells, openCount, ...outcome, busted: false };
+        if (outcome.steps === 8) showCallout(t("calloutAshta"), "ashta");
+        else if (outcome.steps === 4) showCallout(t("calloutChamma"), "chamma");
 
         if (outcome.special) {
           if (state.streakNum === outcome.steps) state.streakCount += 1;
@@ -3245,6 +3447,8 @@
             if (hits.length) {
               Sound.cut();
               triggerHaptic([28, 40, 28]);
+              triggerBoardShake();
+              showCallout(t("calloutCut"), "cut");
               flashCellClass(startKey, "cut-shockwave", 560);
               logMsg(`⚔️ ${t("logCut")} ${p.name} → ${hits.join(", ")}`);
             }
@@ -3337,6 +3541,7 @@
             if (move.wouldFinish) {
               coin.status = "finished";
               triggerHaptic([20, 30, 35]);
+              showCallout(t("calloutHome"), "home");
               logMsg(`🌟 ${p.name} #${coin.num} ${t("logFinish")}`);
               if (p.coins.every(c => c.status === "finished")) {
                 state.winnerId = p.id;
@@ -3361,6 +3566,8 @@
             if (hits.length) {
               Sound.cut();
               triggerHaptic([28, 40, 28]);
+              triggerBoardShake();
+              showCallout(t("calloutCut"), "cut");
               logMsg(`⚔️ ${t("logCut")} ${p.name} → ${hits.join(", ")}`);
             }
 
@@ -3403,11 +3610,53 @@
         return false;
       }
 
-      function chooseBotAction() {
+      function getThreatRisk(playerId, key) {
+        if (!state || !key || isSafe(key)) return 0;
+        const routes = curRoutes();
+        let risk = 0;
+        for (const oid of state.activeOrder) {
+          if (oid === playerId) continue;
+          const opp = state.players[oid];
+          const oppRoute = routes[opp.boardSlot];
+          for (const oc of opp.coins) {
+            if (oc.status !== "active") continue;
+            for (const [stepStr, prob] of Object.entries(STEP_PROBS)) {
+              const seq = getStepSequence(opp, oc.routeIndex, Number(stepStr));
+              if (!seq || seq.length === 0) continue;
+              const destPt = oppRoute[seq[seq.length - 1]];
+              if (destPt && `${destPt[0]},${destPt[1]}` === key) {
+                risk += prob;
+              }
+            }
+          }
+        }
+        return risk;
+      }
+
+      function chooseBotAction(difficultyOverride = null, rng = Math.random) {
         const p = curPlayer();
         const cfg = curModeCfg();
         const routes = curRoutes();
         const legal = getLegalActions();
+        const rawDiff = difficultyOverride || state.botDifficulty || "medium";
+        const diff = (rawDiff === "easy" || rawDiff === "hard") ? rawDiff : "medium";
+        const rand = typeof rng === "function" ? rng : Math.random;
+
+        const candidates = [];
+        if (legal.canRelease > 0) candidates.push({ kind: "release" });
+        legal.moves.forEach(m => candidates.push({ kind: "move", coinId: m.coinId, move: m }));
+        if (candidates.length === 0) return null;
+
+        if (diff === "easy") {
+          const finishMoves = legal.moves.filter(m => m.wouldFinish);
+          if (finishMoves.length > 0 && rand() < 0.65) {
+            return { kind: "move", coinId: finishMoves[0].coinId };
+          }
+          const idx = Math.min(candidates.length - 1, Math.floor(Math.max(0, rand()) * candidates.length));
+          const chosen = candidates[idx];
+          return chosen.kind === "release" ? { kind: "release" } : { kind: "move", coinId: chosen.coinId };
+        }
+
         let best = null;
         let bestScore = -Infinity;
 
@@ -3415,19 +3664,34 @@
           const activeN = p.coins.filter(c => c.status === "active").length;
           let sc = legal.canRelease * 45 + (activeN === 0 ? 200 : activeN === 1 ? 55 : 15);
           if (state.captureGate && !p.hasCaptured && activeN < 2) sc += 25;
+          if (diff === "hard") {
+            if (activeN === 0) sc += 40;
+            if (legal.canRelease >= 2 && activeN < 3) sc += 22;
+          }
           if (sc > bestScore) { bestScore = sc; best = { kind: "release" }; }
+        }
+
+        const friendlyKeyCounts = {};
+        if (diff === "hard") {
+          const pRoute = routes[p.boardSlot];
+          p.coins.forEach(c => {
+            if (c.status !== "active") return;
+            const pt = pRoute[c.routeIndex];
+            if (pt) {
+              const k = `${pt[0]},${pt[1]}`;
+              friendlyKeyCounts[k] = (friendlyKeyCounts[k] || 0) + 1;
+            }
+          });
         }
 
         legal.moves.forEach(m => {
           const fromPt = routes[p.boardSlot][m.fromIdx];
           const fromKey = fromPt ? `${fromPt[0]},${fromPt[1]}` : "";
           const progress = m.destIdx / cfg.finishIndex;
-          let sc = progress * 42 + m.destIdx * 0.001;
+          let sc = progress * (diff === "hard" ? 48 : 42) + m.destIdx * 0.001;
 
-          // Huge priority for exact finish into center bhandaram
-          if (m.wouldFinish) sc += 320;
+          if (m.wouldFinish) sc += diff === "hard" ? 360 : 320;
 
-          // Scaled capture reward (higher for threatening / far-along victims & unlocking capture gate)
           if (m.wouldCut) {
             let victimBonus = 0;
             for (const oid of state.activeOrder) {
@@ -3442,24 +3706,40 @@
                 }
               });
             }
-            sc += ((!p.hasCaptured && state.captureGate) ? 240 : 170) + victimBonus;
+            const baseCut = (!p.hasCaptured && state.captureGate)
+              ? (diff === "hard" ? 280 : 240)
+              : (diff === "hard" ? 200 : 170);
+            sc += baseCut + victimBonus * (diff === "hard" ? 1.25 : 1);
+            // Extra-turn snowball value when another coin is near home
+            if (diff === "hard" && p.coins.some(c => c.status === "active" && c.id !== m.coinId && c.routeIndex > cfg.outerEndIndex)) {
+              sc += 24;
+            }
           }
 
-          // Reward entering the inner lane
           if (m.fromIdx <= cfg.outerEndIndex && m.destIdx > cfg.outerEndIndex) {
-            sc += 85;
+            sc += diff === "hard" ? 105 : 85;
           }
 
-          // Reward safe squares (X cells, start squares, center)
           if (isSafe(m.destKey)) {
-            sc += 42;
-            if (fromKey && isKeyThreatened(p.id, fromKey)) sc += 22;
+            sc += diff === "hard" ? 52 : 42;
+            if (diff === "hard" && friendlyKeyCounts[m.destKey] >= 1) sc += 14;
+            if (fromKey && (diff === "hard" ? getThreatRisk(p.id, fromKey) > 0 : isKeyThreatened(p.id, fromKey))) {
+              sc += diff === "hard" ? (26 + getThreatRisk(p.id, fromKey) * 140) : 22;
+            }
+          } else if (diff === "hard") {
+            const destRisk = getThreatRisk(p.id, m.destKey);
+            const fromRisk = fromKey ? getThreatRisk(p.id, fromKey) : 0;
+            if (destRisk > 0) {
+              // Strong probability-weighted penalty protecting high-progress tokens
+              sc -= (130 + progress * 165) * destRisk;
+            }
+            if (fromRisk > 0 && destRisk < fromRisk) {
+              sc += (60 + (m.fromIdx / cfg.finishIndex) * 75) * (fromRisk - destRisk);
+            }
           } else {
-            // Penalize leaving token vulnerable 1-4 steps ahead of an enemy
             if (isKeyThreatened(p.id, m.destKey)) {
               sc -= 65 + progress * 45;
             }
-            // Small reward for escaping danger
             if (fromKey && isKeyThreatened(p.id, fromKey)) {
               sc += 28;
             }
@@ -3491,6 +3771,7 @@
         reconnectAttempts: 0,
         reconnectTimer: null,
         heartbeatTimer: null,
+        guestConnectTimer: null,
         lastHostPong: Date.now(),
         conns: new Map(),
         lobbySlots: {}
@@ -3571,9 +3852,27 @@
 
       function setNetBadge(txt) { el("netStatusBadge").textContent = txt; }
 
+      const GUEST_CONNECT_TIMEOUT_MS = 18000;
+
+      function clearGuestConnectTimer() {
+        if (Net.guestConnectTimer !== null) {
+          clearTimeout(Net.guestConnectTimer);
+          Net.guestConnectTimer = null;
+        }
+      }
+
+      function setOnlineJoinControlsDisabled(disabled) {
+        const joinBtn = document.getElementById("btnJoinOnlineRoom");
+        const createBtn = document.getElementById("btnCreateOnlineRoom");
+        if (joinBtn) joinBtn.disabled = Boolean(disabled);
+        if (createBtn) createBtn.disabled = Boolean(disabled);
+      }
+
       function stopNetTimers() {
         clearTimeout(Net.reconnectTimer);
+        clearGuestConnectTimer();
         clearInterval(Net.heartbeatTimer);
+        setOnlineJoinControlsDisabled(false);
       }
 
       function leaveOnlineRoomCleanly() {
@@ -3780,10 +4079,12 @@
       function connectGuestPeer(code, isResume = false) {
         el("netErr").textContent = "";
         if (typeof Peer === "undefined") {
+          setOnlineJoinControlsDisabled(false);
           handlePeerMissing();
           return;
         }
         clearTimeout(Net.reconnectTimer);
+        clearGuestConnectTimer();
         try {
           Net.conns.forEach(c => c.close());
           Net.conns.clear();
@@ -3794,16 +4095,43 @@
         Net.isHost = false;
         Net.roomCode = code;
         Net.connected = false;
+        let attemptCancelled = false;
         setNetBadge("🟡 Connecting via STUN/TURN...");
+        if (!isResume) setOnlineJoinControlsDisabled(true);
 
         const peer = new Peer(undefined, { debug: 1, config: buildIceConfig() });
         Net.peer = peer;
 
+        Net.guestConnectTimer = setTimeout(() => {
+          Net.guestConnectTimer = null;
+          if (attemptCancelled || Net.userLeftExplicitly || Net.connected || Net.peer !== peer) return;
+          attemptCancelled = true;
+          try {
+            const pendingConn = Net.conns.get("host");
+            if (pendingConn) pendingConn.close();
+            Net.conns.clear();
+            peer.destroy();
+          } catch {}
+          if (Net.peer === peer) Net.peer = null;
+          setOnlineJoinControlsDisabled(false);
+          setNetBadge(t("netTimeoutBadge"));
+          el("netErr").textContent = t("netGuestTimeoutErr");
+          if (isResume || (state && state.mode === "online")) {
+            handleNetworkLost(t("netGuestTimeoutErr"));
+          } else {
+            updateLiveNetBar("warn", t("netGuestTimeoutErr"), false, true);
+          }
+        }, GUEST_CONNECT_TIMEOUT_MS);
+
         peer.on("open", () => {
+          if (attemptCancelled || Net.peer !== peer) return;
           const conn = peer.connect(`swamiverse-ac-${code}`, { reliable: true });
           Net.conns.set("host", conn);
 
           conn.on("open", () => {
+            if (attemptCancelled || Net.peer !== peer) return;
+            clearGuestConnectTimer();
+            setOnlineJoinControlsDisabled(false);
             Net.connected = true;
             Net.reconnectAttempts = 0;
             Net.lastHostPong = Date.now();
@@ -3817,25 +4145,43 @@
             startHeartbeat();
           });
 
-          conn.on("data", data => handleGuestReceived(data));
+          conn.on("data", data => {
+            if (attemptCancelled || Net.peer !== peer) return;
+            handleGuestReceived(data);
+          });
           conn.on("close", () => {
+            if (attemptCancelled || Net.peer !== peer) return;
+            clearGuestConnectTimer();
+            setOnlineJoinControlsDisabled(false);
             if (!Net.userLeftExplicitly) {
               handleNetworkLost(t("netHostCut"));
             }
           });
           conn.on("error", () => {
+            if (attemptCancelled || Net.peer !== peer) return;
+            clearGuestConnectTimer();
+            setOnlineJoinControlsDisabled(false);
             if (!Net.userLeftExplicitly) handleNetworkLost(t("netConnErr"));
           });
         });
 
         peer.on("disconnected", () => {
+          if (attemptCancelled || Net.peer !== peer) return;
+          clearGuestConnectTimer();
+          setOnlineJoinControlsDisabled(false);
           if (!Net.userLeftExplicitly) handleNetworkLost(t("netConnLost"));
         });
 
         peer.on("error", err => {
+          if (attemptCancelled || Net.peer !== peer) return;
+          clearGuestConnectTimer();
+          setOnlineJoinControlsDisabled(false);
           if (isResume || (state && state.mode === "online")) {
             handleNetworkLost(t("netRetryingRoom", { code }));
           } else {
+            attemptCancelled = true;
+            try { peer.destroy(); } catch {}
+            if (Net.peer === peer) Net.peer = null;
             el("netErr").textContent = `Could not reach room ${code}: ${err.message || err.type}`;
             setNetBadge("🔴 Error");
           }
@@ -4746,6 +5092,8 @@
           if (rematchBtn) rematchBtn.style.display = state.mode === "local" ? "inline-flex" : "none";
           el("btnWinRestart").style.display = (state.mode === "local" || Net.isHost) ? "inline-flex" : "none";
           if (!el("modalWinner").classList.contains("open")) {
+            const sh = el("winnerShareStatus");
+            if (sh) sh.textContent = "";
             el("modalWinner").classList.add("open");
             if (state.mode === "online") launchConfetti();
           }
@@ -4826,7 +5174,8 @@
             surface: state.surface,
             captureGate: state.captureGate,
             exactFinish: state.exactFinish,
-            turnTimerSec: state.turnTimerSec
+            turnTimerSec: state.turnTimerSec,
+            botDifficulty: state.botDifficulty || "medium"
           }
         };
         persistActiveGame();
@@ -4836,6 +5185,188 @@
         ensureCowrieNodes([1, 0, 1, 0]);
         renderGame();
         scheduleBot();
+      }
+
+      function buildResultCardData(st) {
+        if (!st || !st.winnerId || !st.players[st.winnerId]) return null;
+        const winP = st.players[st.winnerId];
+        const cfg = MODES[st.size] || MODES[5];
+        const stats = ensureStats(st);
+        const durMs = (stats.endTime || Date.now()) - (stats.startTime || Date.now());
+        return {
+          winnerName: winP.name,
+          winnerColor: (SEATS[winP.id] && SEATS[winP.id].color) || "#f5c25b",
+          boardLabel: modeLabel(cfg),
+          size: cfg.size,
+          duration: formatDuration(durMs),
+          throws: stats.throws,
+          cuts: stats.cuts,
+          extraTurns: stats.extraTurns,
+          turns: st.turnNumber,
+          footer: t("shareCardFooter")
+        };
+      }
+
+      function generateResultCardBlob(summary) {
+        return new Promise(resolve => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = 1200;
+            canvas.height = 630;
+            const c = canvas.getContext("2d");
+            if (!c) { resolve(null); return; }
+
+            // Mud gradient background
+            const bg = c.createLinearGradient(0, 0, 1200, 630);
+            bg.addColorStop(0, "#4b2d1b");
+            bg.addColorStop(0.55, "#382012");
+            bg.addColorStop(1, "#211108");
+            c.fillStyle = bg;
+            c.fillRect(0, 0, 1200, 630);
+
+            // Outer gold frame
+            c.strokeStyle = "#f5c25b";
+            c.lineWidth = 8;
+            c.strokeRect(24, 24, 1152, 582);
+            c.strokeStyle = "rgba(251, 247, 236, 0.35)";
+            c.lineWidth = 2;
+            c.strokeRect(38, 38, 1124, 554);
+
+            // Mini 5x5 muggu board motif on right side
+            const bx = 740, by = 135, bsz = 360, cell = bsz / 5;
+            c.fillStyle = "rgba(70, 41, 24, 0.9)";
+            c.fillRect(bx, by, bsz, bsz);
+            c.strokeStyle = "#fbf7ec";
+            c.lineWidth = 3;
+            c.strokeRect(bx, by, bsz, bsz);
+            for (let i = 1; i < 5; i++) {
+              c.beginPath();
+              c.moveTo(bx + i * cell, by); c.lineTo(bx + i * cell, by + bsz);
+              c.moveTo(bx, by + i * cell); c.lineTo(bx + bsz, by + i * cell);
+              c.stroke();
+            }
+            // Safe X squares + center bhandaram
+            const drawX = (r, col) => {
+              const x0 = bx + col * cell + 12, y0 = by + r * cell + 12;
+              const x1 = bx + (col + 1) * cell - 12, y1 = by + (r + 1) * cell - 12;
+              c.strokeStyle = "rgba(251,247,236,0.75)";
+              c.lineWidth = 3;
+              c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.moveTo(x1, y0); c.lineTo(x0, y1); c.stroke();
+            };
+            [[0,2],[2,0],[4,2],[2,4]].forEach(([r, col]) => drawX(r, col));
+            c.fillStyle = "rgba(245,194,91,0.35)";
+            c.fillRect(bx + 2 * cell + 2, by + 2 * cell + 2, cell - 4, cell - 4);
+            c.fillStyle = "#d93829";
+            c.beginPath();
+            c.arc(bx + 2.5 * cell, by + 2.5 * cell, 18, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = "#f5c25b"; c.lineWidth = 3; c.stroke();
+            // 4 corner token dots
+            const corners = [[bx + 36, by + 36, "#e53935"], [bx + bsz - 36, by + 36, "#43a047"], [bx + 36, by + bsz - 36, "#fdd835"], [bx + bsz - 36, by + bsz - 36, "#1e88e5"]];
+            corners.forEach(([tx, ty, col]) => {
+              c.fillStyle = col;
+              c.beginPath(); c.arc(tx, ty, 15, 0, Math.PI * 2); c.fill();
+              c.strokeStyle = "#fff"; c.lineWidth = 3; c.stroke();
+            });
+
+            // Left typography
+            c.fillStyle = "rgba(251, 247, 236, 0.78)";
+            c.font = "800 22px system-ui, 'Segoe UI', sans-serif";
+            c.fillText("SWAMIVERSE  •  ASHTA CHAMMA", 84, 118);
+
+            // Winner badge dot + name
+            c.fillStyle = summary.winnerColor;
+            c.beginPath(); c.arc(106, 198, 22, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = "#fbf7ec"; c.lineWidth = 4; c.stroke();
+
+            c.fillStyle = "#f5c25b";
+            c.font = "900 52px system-ui, 'Segoe UI', 'Noto Sans Telugu', sans-serif";
+            const label = `${summary.winnerName}`.slice(0, 18);
+            c.fillText(label, 146, 215);
+
+            c.fillStyle = "#fbf7ec";
+            c.font = "700 28px system-ui, 'Segoe UI', sans-serif";
+            c.fillText(`${summary.size}×${summary.size}  •  ${summary.turns} ${t("winTurns")}`, 84, 272);
+
+            // 2x2 stat cards
+            const statItems = [
+              [t("statDuration"), summary.duration],
+              [t("statThrows"), String(summary.throws)],
+              [t("statCuts"), String(summary.cuts)],
+              [t("statExtraTurns"), String(summary.extraTurns)]
+            ];
+            statItems.forEach(([lbl, val], idx) => {
+              const col = idx % 2, row = Math.floor(idx / 2);
+              const sx = 84 + col * 290, sy = 318 + row * 110;
+              c.fillStyle = "rgba(255, 248, 232, 0.08)";
+              c.fillRect(sx, sy, 268, 92);
+              c.strokeStyle = "rgba(245, 194, 91, 0.45)";
+              c.lineWidth = 2;
+              c.strokeRect(sx, sy, 268, 92);
+              c.fillStyle = "#f5c25b";
+              c.font = "900 36px system-ui, 'Segoe UI', sans-serif";
+              c.fillText(val, sx + 22, sy + 48);
+              c.fillStyle = "rgba(251, 247, 236, 0.78)";
+              c.font = "700 18px system-ui, 'Segoe UI', 'Noto Sans Telugu', sans-serif";
+              c.fillText(lbl, sx + 22, sy + 76);
+            });
+
+            c.fillStyle = "rgba(251, 247, 236, 0.65)";
+            c.font = "700 20px system-ui, 'Segoe UI', sans-serif";
+            c.fillText(summary.footer, 84, 566);
+
+            if (typeof canvas.toBlob === "function") {
+              canvas.toBlob(blob => resolve(blob), "image/png");
+            } else {
+              resolve(null);
+            }
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      async function shareMatchResultCard() {
+        const statusEl = el("winnerShareStatus");
+        const summary = buildResultCardData(state);
+        if (!summary) {
+          if (statusEl) statusEl.textContent = t("shareFailed");
+          return;
+        }
+        const blob = await generateResultCardBlob(summary);
+        if (!blob) {
+          if (statusEl) statusEl.textContent = t("shareFailed");
+          return;
+        }
+        try {
+          if (typeof File === "function" && navigator.share && navigator.canShare) {
+            const file = new File([blob], "ashta-chamma-result.png", { type: "image/png" });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: "Ashta Chamma",
+                text: `${summary.winnerName} ${t("shareCardWins")} (${summary.size}×${summary.size})`
+              });
+              if (statusEl) statusEl.textContent = t("shareSharedOk");
+              return;
+            }
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "ashta-chamma-result.png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          if (statusEl) statusEl.textContent = t("shareDownloadedOk");
+        } catch {
+          if (statusEl) statusEl.textContent = t("shareFailed");
+        }
       }
 
       function rematchLastMatch() {
@@ -4854,7 +5385,7 @@
           startNewMatch({
             size: state.size,
             draft: rebuiltDraft,
-            opts: { surface: state.surface, captureGate: state.captureGate, exactFinish: state.exactFinish, turnTimerSec: state.turnTimerSec || 0 }
+            opts: { surface: state.surface, captureGate: state.captureGate, exactFinish: state.exactFinish, turnTimerSec: state.turnTimerSec || 0, botDifficulty: state.botDifficulty || "medium" }
           });
         } else {
           startNewMatch();
@@ -5017,6 +5548,7 @@
       });
 
       el("btnWinnerRematch").addEventListener("click", rematchLastMatch);
+      el("btnWinnerShare").addEventListener("click", shareMatchResultCard);
 
       el("btnWinRestart").addEventListener("click", () => {
         if (state && state.mode === "online" && Net.isHost) startOnlineMatchAsHost();
@@ -5183,6 +5715,7 @@
       initLang();
       initTheme();
       initHaptics();
+      initBotDifficulty();
       populateNetTokenSelect();
       document.addEventListener("visibilitychange", syncTurnTimer);
       renderSetupRows();
@@ -5211,10 +5744,11 @@
 
       if (typeof window !== "undefined") {
         window.__ASHTA_CHAMMA__ = {
-          MODES, ROUTES_BY_SIZE, COWRIE_OUTCOMES, SEATS, SEAT_ORDER, OPPOSITE_SLOT, SURFACES, I18N,
+          MODES, ROUTES_BY_SIZE, COWRIE_OUTCOMES, STEP_PROBS, SEATS, SEAT_ORDER, OPPOSITE_SLOT, SURFACES, I18N,
           esc, safeReadJSON, safeWriteJSON, createMatchState, isSafe, getStepSequence,
           getLegalActions, applyThrow, resolveCuts, advanceTurn, chooseBotAction,
-          isKeyThreatened, formatDuration, ensureStats, handlePeerMissing, triggerHaptic,
+          isKeyThreatened, getThreatRisk, formatDuration, ensureStats, handlePeerMissing, triggerHaptic,
+          buildResultCardData, showCallout, triggerBoardShake,
           applyLang, t, startNewMatch,
           getCurrentLang: () => currentLang,
           getState: () => state,
