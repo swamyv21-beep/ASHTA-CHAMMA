@@ -1135,11 +1135,18 @@ test("No stray Telugu UI literals outside I18N.te/data tables and layout invaria
   }
   assert.deepEqual(stray, [], `Found stray Telugu literals outside I18N.te/data tables:\n${stray.join("\n")}`);
 
-  // Board stage uses CSS Grid and mobile <=640px resets compound .mud-label selectors
-  assert.match(INDEX_HTML, /\.board-stage\s*\{[\s\S]*?display:\s*grid;/);
-  const mobileBlock = INDEX_HTML.match(/@media\s*\(max-width:\s*640px\)\s*\{([\s\S]*?)\n\s*\}/);
-  assert.ok(mobileBlock, "Missing @media (max-width: 640px) block");
-  assert.match(INDEX_HTML, /\.mud-label\.top[\s\S]{0,160}?transform:\s*none/);
+  // Restored compact 3c4337c/bafbeda board layout & default mud theme
+  assert.match(INDEX_HTML, /\.board-stage\s*\{[\s\S]*?position:\s*relative;/);
+  assert.match(INDEX_HTML, /\.mud-label\.top\s*\{[^}]*transform:\s*translateX\(-50%\)/);
+  assert.match(INDEX_HTML, /\.home-pocket\s*\{[\s\S]*?pointer-events:\s*none;/);
+  const bhandaramRule = INDEX_HTML.match(/\.bhandaram-label\s*\{([\s\S]*?)\}/);
+  assert.ok(bhandaramRule, "Missing .bhandaram-label CSS rule");
+  assert.doesNotMatch(bhandaramRule[1], /\bbackground\s*:/, ".bhandaram-label should not have a pill background");
+  assert.match(INDEX_HTML, /<html[^>]*\bdata-theme="mud"/i);
+  const initThemeBlock = INDEX_HTML.match(/function initTheme\(\)\s*\{([\s\S]*?)\n      \}/);
+  assert.ok(initThemeBlock, "Missing initTheme() function");
+  assert.match(initThemeBlock[1], /applyTheme\("mud"\)/);
+  assert.doesNotMatch(initThemeBlock[1], /prefers-color-scheme:\s*dark/);
 });
 
 // =========================================================================
