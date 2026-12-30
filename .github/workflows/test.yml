@@ -43,3 +43,6 @@ jobs:
 
       - name: Run unit and integrity tests
         run: node --test tests/rules.test.mjs
+
+      - name: Run online multiplayer E2E tests
+        run: node --test tests/online.test.mjs

@@ -1667,7 +1667,7 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
             <button class="btn btn-primary" id="btnCreateOnlineRoom" data-i18n="btnCreateRoom">＋ Create Room</button>
             <div style="display:flex;gap:6px;flex:1;min-width:210px;">
-              <input type="text" id="netJoinCode" placeholder="CODE (K7M9P2)" data-i18n-placeholder="phRoomCode" maxlength="6" aria-label="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:0.12em;font-weight:800;" />
+              <input type="text" id="netJoinCode" placeholder="CODE (K7M9P2)" data-i18n-placeholder="phRoomCode" aria-label="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:0.12em;font-weight:800;" />
               <button class="btn" id="btnJoinOnlineRoom" data-i18n="btnJoinRoom">Join</button>
             </div>
           </div>
@@ -2084,7 +2084,44 @@
           shareCardFooter: "swamyv21-beep.github.io/ASHTA-CHAMMA",
           shareCardWins: "wins!",
           netTimeoutBadge: "🔴 Timed out",
-          netGuestTimeoutErr: "Connection timed out (NAT/firewall may block P2P). Check room code, retry, or configure Custom TURN."
+          netGuestTimeoutErr: "Connection timed out (NAT/firewall may block P2P). Check room code, retry, or configure Custom TURN.",
+          netReadyAutoOn: "⚪ Ready (Auto-Rejoin ON)",
+          netReadyAutoOff: "⚪ Ready (Auto-Rejoin OFF)",
+          netCreatingRoom: "🟡 Creating Room...",
+          netRestoringRoom: "🟡 Restoring Room...",
+          netRoomLive: "🟢 Room Live (All Networks)",
+          netConnecting: "🟡 Connecting via STUN/TURN...",
+          netConnectedHost: "🟢 Connected to Host",
+          netReconnectingBadge: "🟡 Reconnecting...",
+          netErrorBadge: "🔴 Error",
+          netNetworkIssueBadge: "🔴 Network Issue",
+          netRejectedBadge: "🔴 Rejected",
+          netOnlineRoomPrefix: "Online Room",
+          netLiveWord: "Live",
+          netRestoredWord: "Restored & Ready!",
+          netSyncedRoom: "Synced • Room",
+          netConnectedRoom: "Connected to Room",
+          netMatchLive: "Match Live",
+          netReconnectingInline: "reconnecting... (Game stays active)",
+          netErrorPrefix: "Network Error:",
+          netReachError: "Could not reach room {code}: {err}",
+          lobbyConnected: "🟢 Connected",
+          lobbyReconnecting: "🟡 Reconnecting...",
+          lobbyHost: "Host",
+          lobbyGuest: "Guest",
+          lobbyYou: "You",
+          turnWord: "Turn",
+          onlineModeTag: "Online",
+          errInvalidToken: "Invalid player session token.",
+          errMatchStarted: "Match already started.",
+          errRoomFull: "Room is full (4/4).",
+          errInvalidRoomCode: "Enter a valid 6-character room code.",
+          errInvalidTurnUrl: "Invalid Custom TURN URL (must start with stun:, turn:, or turns:).",
+          errNeedTwoPlayers: "Need at least 2 players (or check Fill empty seats with Bots).",
+          errHostIdRetries: "Could not allocate a unique room code. Please try again.",
+          errRoomNotFound: "Room {code} is no longer available.",
+          netMaxRetriesErr: "Could not reconnect after multiple attempts. Tap Reconnect to try again.",
+          errRejectedGeneric: "Connection rejected by host."
         },
         te: {
           brandTitle: "అష్ట చెమ్మా",
@@ -2287,7 +2324,44 @@
           shareCardFooter: "swamyv21-beep.github.io/ASHTA-CHAMMA",
           shareCardWins: "గెలిచారు!",
           netTimeoutBadge: "🔴 సమయం ముగిసింది",
-          netGuestTimeoutErr: "కనెక్షన్ సమయం ముగిసింది (NAT/ఫైర్‌వాల్ P2Pని బ్లాక్ చేయవచ్చు). రూమ్ కోడ్ తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి లేదా Custom TURN సెట్ చేయండి."
+          netGuestTimeoutErr: "కనెక్షన్ సమయం ముగిసింది (NAT/ఫైర్‌వాల్ P2Pని బ్లాక్ చేయవచ్చు). రూమ్ కోడ్ తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి లేదా Custom TURN సెట్ చేయండి.",
+          netReadyAutoOn: "⚪ సిద్ధం (ఆటో-రీజాయిన్ ఆన్)",
+          netReadyAutoOff: "⚪ సిద్ధం (ఆటో-రీజాయిన్ ఆఫ్)",
+          netCreatingRoom: "🟡 రూమ్ క్రియేట్ అవుతోంది...",
+          netRestoringRoom: "🟡 రూమ్ పునరుద్ధరిస్తోంది...",
+          netRoomLive: "🟢 రూమ్ లైవ్‌లో ఉంది (అన్ని నెట్‌వర్క్‌లు)",
+          netConnecting: "🟡 STUN/TURN ద్వారా కనెక్ట్ అవుతోంది...",
+          netConnectedHost: "🟢 Host కు కనెక్ట్ అయింది",
+          netReconnectingBadge: "🟡 రీకనెక్ట్ అవుతోంది...",
+          netErrorBadge: "🔴 లోపం",
+          netNetworkIssueBadge: "🔴 నెట్‌వర్క్ సమస్య",
+          netRejectedBadge: "🔴 తిరస్కరించబడింది",
+          netOnlineRoomPrefix: "ఆన్‌లైన్ రూమ్",
+          netLiveWord: "లైవ్",
+          netRestoredWord: "పునరుద్ధరించబడింది & సిద్ధం!",
+          netSyncedRoom: "సింక్ అయింది • రూమ్",
+          netConnectedRoom: "రూమ్‌కు కనెక్ట్ అయింది",
+          netMatchLive: "ఆట లైవ్",
+          netReconnectingInline: "రీకనెక్ట్ అవుతోంది... (ఆట కొనసాగుతుంది)",
+          netErrorPrefix: "నెట్‌వర్క్ లోపం:",
+          netReachError: "రూమ్ {code} ను చేరలేకపోయాము: {err}",
+          lobbyConnected: "🟢 కనెక్ట్ అయింది",
+          lobbyReconnecting: "🟡 రీకనెక్ట్ అవుతోంది...",
+          lobbyHost: "హోస్ట్",
+          lobbyGuest: "గెస్ట్",
+          lobbyYou: "మీరు",
+          turnWord: "టర్న్",
+          onlineModeTag: "ఆన్‌లైన్",
+          errInvalidToken: "చెల్లని ప్లేయర్ సెషన్ టోకెన్.",
+          errMatchStarted: "ఆట ఇప్పటికే ప్రారంభమైంది.",
+          errRoomFull: "రూమ్ నిండిపోయింది (4/4).",
+          errInvalidRoomCode: "సరైన 6 అక్షరాల రూమ్ కోడ్ ఇవ్వండి.",
+          errInvalidTurnUrl: "చెల్లని Custom TURN URL (stun:, turn:, లేదా turns: తో ప్రారంభం కావాలి).",
+          errNeedTwoPlayers: "కనీసం ఇద్దరు ఆటగాళ్లు కావాలి (లేదా ఖాళీ సీట్లను బాట్లతో నింపండి).",
+          errHostIdRetries: "ప్రత్యేక రూమ్ కోడ్ కేటాయించలేకపోయాము. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+          errRoomNotFound: "రూమ్ {code} ఇకపై అందుబాటులో లేదు.",
+          netMaxRetriesErr: "పలు ప్రయత్నాల తర్వాత కనెక్ట్ కాలేకపోయాము. మళ్ళీ రీకనెక్ట్ నొక్కండి.",
+          errRejectedGeneric: "హోస్ట్ కనెక్షన్‌ను తిరస్కరించారు."
         }
       };
 
@@ -3500,7 +3574,7 @@
         hopRafId = requestAnimationFrame(frame);
       }
 
-      function playMoveAnimation(coinId, onDone) {
+      function playMoveAnimation(coinId, onDone, isHostOnlineAnim = false) {
         const legal = getLegalActions();
         const move = legal.moves.find(m => m.coinId === coinId);
         if (!move) return false;
@@ -3551,9 +3625,9 @@
                 Sound.win();
                 triggerHaptic([35, 45, 55, 45, 80]);
                 launchConfetti();
-                recordMatchToLeaderboard(state);
+                if (!isHostOnlineAnim) recordMatchToLeaderboard(state);
                 isAnimating = false;
-                persistActiveGame();
+                if (!isHostOnlineAnim) persistActiveGame();
                 renderGame();
                 if (onDone) onDone();
                 return;
@@ -3578,7 +3652,7 @@
             else advanceTurn();
 
             isAnimating = false;
-            persistActiveGame();
+            if (!isHostOnlineAnim) persistActiveGame();
             renderGame();
             if (hits.length) flashCellClass(move.destKey, "cut-shockwave", 560);
             if (onDone) onDone();
@@ -3772,13 +3846,88 @@
         reconnectTimer: null,
         heartbeatTimer: null,
         guestConnectTimer: null,
+        pendingGuestReq: null,
         lastHostPong: Date.now(),
         conns: new Map(),
         lobbySlots: {}
       };
 
+      const AUTO_REJOIN_KEY = "swamiverse_ac_auto_rejoin_v1";
+      const ONLINE_RESUME_TTL_MS = 2 * 60 * 60 * 1000;
+      const MAX_RECONNECT_ATTEMPTS = 5;
+      const MAX_HOST_ID_RETRIES = 5;
+      const TURN_URL_RE = /^(stun|turns?):[^\s]+$/i;
+      const ROOM_CODE_RE = /^[A-Z0-9]{6}$/;
+
+      function sanitizeRoomCode(raw) {
+        return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      }
+
+      function isValidSeatId(sid) {
+        return typeof sid === "string" && Object.hasOwn(SEATS, sid);
+      }
+
+      function isValidTokenId(tk) {
+        return typeof tk === "string" && Object.hasOwn(TOKENS, tk);
+      }
+
+      function isValidLobbySlots(slots) {
+        if (!slots || typeof slots !== "object" || Array.isArray(slots)) return false;
+        return Object.entries(slots).every(([k, v]) =>
+          isValidSeatId(k) &&
+          v && typeof v === "object" && !Array.isArray(v) &&
+          isValidSeatId(v.seatId) &&
+          isValidTokenId(v.token) &&
+          typeof v.name === "string"
+        );
+      }
+
+      function isValidGameState(st) {
+        if (!st || typeof st !== "object" || Array.isArray(st)) return false;
+        if (st.size !== 5 && st.size !== 7) return false;
+        if (typeof st.surface !== "string" || !Object.hasOwn(SURFACES, st.surface)) return false;
+        if (!Array.isArray(st.activeOrder) || st.activeOrder.length < 2) return false;
+        if (!st.players || typeof st.players !== "object" || Array.isArray(st.players)) return false;
+        if (typeof st.turnIndex !== "number" || st.turnIndex < 0 || st.turnIndex >= st.activeOrder.length) return false;
+        return st.activeOrder.every(pid => {
+          if (!isValidSeatId(pid)) return false;
+          const p = st.players[pid];
+          return Boolean(p && typeof p === "object" && isValidSeatId(p.boardSlot) && isValidTokenId(p.token) && Array.isArray(p.coins));
+        });
+      }
+
+      function setAutoRejoinChecked(val) {
+        const checked = Boolean(val);
+        const a = document.getElementById("netAutoRejoinOpt");
+        const b = document.getElementById("optAutoRejoin");
+        if (a) a.checked = checked;
+        if (b) b.checked = checked;
+        try { localStorage.setItem(AUTO_REJOIN_KEY, checked ? "1" : "0"); } catch {}
+        if (!Net.roomCode && !(state && state.mode === "online")) {
+          setNetBadge(checked ? t("netReadyAutoOn") : t("netReadyAutoOff"));
+        }
+      }
+
+      function initAutoRejoin() {
+        const a = document.getElementById("netAutoRejoinOpt");
+        const b = document.getElementById("optAutoRejoin");
+        let saved = null;
+        try { saved = localStorage.getItem(AUTO_REJOIN_KEY); } catch {}
+        const initial = saved !== "0";
+        if (a) {
+          a.checked = initial;
+          a.addEventListener("change", () => setAutoRejoinChecked(a.checked));
+        }
+        if (b) {
+          b.checked = initial;
+          b.addEventListener("change", () => setAutoRejoinChecked(b.checked));
+        }
+      }
+
       function isAutoRejoinEnabled() {
-        return el("netAutoRejoinOpt").checked && el("optAutoRejoin").checked;
+        const a = document.getElementById("netAutoRejoinOpt");
+        const b = document.getElementById("optAutoRejoin");
+        return Boolean((!a || a.checked) && (!b || b.checked));
       }
 
       function saveOnlineSession() {
@@ -3834,13 +3983,16 @@
         ];
         const cUrl = el("customTurnUrl").value.trim();
         if (cUrl) {
+          if (!TURN_URL_RE.test(cUrl)) {
+            return { config: { iceServers: servers, iceCandidatePoolSize: 4 }, invalidTurnUrl: true };
+          }
           servers.unshift({
             urls: cUrl,
             username: el("customTurnUser").value.trim() || undefined,
             credential: el("customTurnPass").value.trim() || undefined
           });
         }
-        return { iceServers: servers, iceCandidatePoolSize: 4 };
+        return { config: { iceServers: servers, iceCandidatePoolSize: 4 }, invalidTurnUrl: false };
       }
 
       function genRoomCode() {
@@ -3875,14 +4027,20 @@
         setOnlineJoinControlsDisabled(false);
       }
 
-      function leaveOnlineRoomCleanly() {
+      function leaveOnlineRoomCleanly(opts = null) {
+        const keepErr = Boolean(opts && opts.keepErr);
+        const silent = Boolean(opts && opts.silent);
         Net.userLeftExplicitly = true;
+        Net.pendingGuestReq = null;
+        Net.reconnectAttempts = 0;
         stopNetTimers();
         try {
-          Net.conns.forEach(c => c.close());
+          Net.conns.forEach(c => { try { c.close(); } catch {} });
           Net.conns.clear();
-          if (Net.peer) Net.peer.destroy();
         } catch {}
+        if (Net.peer) {
+          try { Net.peer.destroy(); } catch {}
+        }
         Net.peer = null;
         Net.isHost = false;
         Net.roomCode = null;
@@ -3890,9 +4048,16 @@
         Net.connected = false;
         Net.lobbySlots = {};
         clearOnlineSession();
-        setNetBadge("⚪ Ready (Auto-Rejoin ON)");
+        if (state && state.mode === "online") {
+          state = null;
+          el("modalWinner").classList.remove("open");
+          el("btnNavBoard").style.display = "none";
+          el("btnRestart").style.display = "none";
+        }
+        if (!keepErr) el("netErr").textContent = "";
+        setNetBadge(isAutoRejoinEnabled() ? t("netReadyAutoOn") : t("netReadyAutoOff"));
         updateLiveNetBar("", "");
-        renderOnlineLobby();
+        if (!silent) renderOnlineLobby();
       }
 
       function hostBroadcast(msg) {
@@ -3952,7 +4117,7 @@
       function handleNetworkLost(reasonText) {
         if (Net.userLeftExplicitly || !Net.roomCode) return;
         Net.connected = false;
-        setNetBadge("🟡 Reconnecting...");
+        setNetBadge(t("netReconnectingBadge"));
         updateLiveNetBar("warn", `🟡 ${reasonText}`, true);
         if (state && state.mode === "online") renderGame();
         scheduleAutoRejoin();
@@ -3960,6 +4125,13 @@
 
       function scheduleAutoRejoin() {
         if (Net.userLeftExplicitly || !Net.roomCode || !isAutoRejoinEnabled()) return;
+        if (Net.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+          clearTimeout(Net.reconnectTimer);
+          setNetBadge(t("netErrorBadge"));
+          el("netErr").textContent = t("netMaxRetriesErr");
+          updateLiveNetBar("warn", t("netMaxRetriesErr"), true, true);
+          return;
+        }
         clearTimeout(Net.reconnectTimer);
         const delayMs = Math.min(6000, 1500 + Net.reconnectAttempts * 1000);
         Net.reconnectTimer = setTimeout(() => {
@@ -3984,7 +4156,7 @@
             } else {
               Net.connected = true;
               Net.reconnectAttempts = 0;
-              setNetBadge("🟢 Room Live (All Networks)");
+              setNetBadge(t("netRoomLive"));
               updateLiveNetBar("ok", `🟢 ${t("netReconnectedRoom", { code: Net.roomCode })}`, false);
               return;
             }
@@ -3995,34 +4167,64 @@
         }
       }
 
-      function openHostPeer(code, isResume = false) {
+      function openHostPeer(code, isResume = false, idRetryCount = 0) {
         el("netErr").textContent = "";
         if (typeof Peer === "undefined") {
+          setOnlineJoinControlsDisabled(false);
           handlePeerMissing();
           return;
         }
+        const ice = buildIceConfig();
+        if (ice.invalidTurnUrl) {
+          setOnlineJoinControlsDisabled(false);
+          setNetBadge(t("netErrorBadge"));
+          el("netErr").textContent = t("errInvalidTurnUrl");
+          return;
+        }
         clearTimeout(Net.reconnectTimer);
-        try { if (Net.peer) Net.peer.destroy(); } catch {}
+        clearGuestConnectTimer();
+        try {
+          Net.conns.forEach(c => { try { c.close(); } catch {} });
+          Net.conns.clear();
+        } catch {}
+        if (Net.peer) {
+          try { Net.peer.destroy(); } catch {}
+        }
 
         Net.userLeftExplicitly = false;
         Net.isHost = true;
         Net.roomCode = code;
         Net.mySeatId = "red";
-        setNetBadge(isResume ? "🟡 Restoring Room..." : "🟡 Creating Room...");
+        Net.pendingGuestReq = null;
+        let hostAttemptCancelled = false;
+        setNetBadge(isResume ? t("netRestoringRoom") : t("netCreatingRoom"));
+        if (!isResume) setOnlineJoinControlsDisabled(true);
 
-        const peer = new Peer(`swamiverse-ac-${code}`, { debug: 1, config: buildIceConfig() });
+        let peer;
+        try {
+          peer = new Peer(`swamiverse-ac-${code}`, { debug: 1, config: ice.config });
+        } catch (err) {
+          Net.peer = null;
+          setOnlineJoinControlsDisabled(false);
+          setNetBadge(t("netErrorBadge"));
+          el("netErr").textContent = `${t("netErrorPrefix")} ${err?.message || err}`;
+          return;
+        }
         Net.peer = peer;
 
         peer.on("open", () => {
+          if (hostAttemptCancelled || Net.peer !== peer) return;
+          setOnlineJoinControlsDisabled(false);
           Net.connected = true;
           Net.reconnectAttempts = 0;
-          setNetBadge("🟢 Room Live (All Networks)");
+          setNetBadge(t("netRoomLive"));
           if (!isResume || !Net.lobbySlots.red) {
+            const safeToken = isValidTokenId(el("netPlayerToken").value) ? el("netPlayerToken").value : TOKEN_KEYS[0];
             Net.lobbySlots = {
               red: {
                 seatId: "red",
-                name: el("netPlayerName").value.trim() || "Host",
-                token: el("netPlayerToken").value,
+                name: el("netPlayerName").value.trim().slice(0, 16) || t("lobbyHost"),
+                token: safeToken,
                 playerToken: Net.myToken,
                 isHost: true,
                 connected: true,
@@ -4035,43 +4237,70 @@
           saveOnlineSession();
           startHeartbeat();
           renderOnlineLobby();
-          updateLiveNetBar("ok", `🟢 Online Room ${Net.roomCode} • ${isResume ? "Restored & Ready!" : "Live"}`, false);
+          updateLiveNetBar("ok", `🟢 ${t("netOnlineRoomPrefix")} ${Net.roomCode} • ${isResume ? t("netRestoredWord") : t("netLiveWord")}`, false);
         });
 
         peer.on("connection", conn => {
-          conn.on("data", data => handleHostReceived(conn, data));
-          conn.on("close", () => {
+          if (hostAttemptCancelled || Net.peer !== peer) {
+            try { conn.close(); } catch {}
+            return;
+          }
+          const markConnDown = () => {
+            if (hostAttemptCancelled || Net.peer !== peer) return;
             for (const [sid, slot] of Object.entries(Net.lobbySlots)) {
               if (Net.conns.get(sid) === conn) {
                 slot.connected = false;
                 if (state && state.mode === "online") {
                   logMsg(`⚠️ ${slot.name} ${t("logDisconnected")}`);
                   renderGame();
-                  updateLiveNetBar("warn", `🟡 ${slot.name} reconnecting... (Game stays active)`, false);
+                  updateLiveNetBar("warn", `🟡 ${slot.name} ${t("netReconnectingInline")}`, false);
                 }
                 hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
                 renderOnlineLobby();
               }
             }
+          };
+          conn.on("data", data => {
+            if (hostAttemptCancelled || Net.peer !== peer) return;
+            handleHostReceived(conn, data);
           });
+          conn.on("close", markConnDown);
+          conn.on("error", markConnDown);
         });
 
         peer.on("disconnected", () => {
+          if (hostAttemptCancelled || Net.peer !== peer) return;
           if (!Net.userLeftExplicitly) {
             handleNetworkLost(t("netSignalingLost"));
           }
         });
 
         peer.on("error", err => {
-          if (err.type === "unavailable-id" && !isResume) {
-            openHostPeer(genRoomCode(), false);
-          } else {
-            setNetBadge("🔴 Network Issue");
-            if (isResume || (state && state.mode === "online")) {
-              handleNetworkLost(t("netProblemRetry", { type: err.type }));
+          if (hostAttemptCancelled || Net.peer !== peer) return;
+          if (err && err.type === "unavailable-id" && !isResume) {
+            if (idRetryCount < MAX_HOST_ID_RETRIES) {
+              hostAttemptCancelled = true;
+              try { peer.destroy(); } catch {}
+              openHostPeer(genRoomCode(), false, idRetryCount + 1);
             } else {
-              el("netErr").textContent = `Network Error: ${err.message || err.type}`;
+              hostAttemptCancelled = true;
+              try { peer.destroy(); } catch {}
+              if (Net.peer === peer) Net.peer = null;
+              setOnlineJoinControlsDisabled(false);
+              setNetBadge(t("netErrorBadge"));
+              el("netErr").textContent = t("errHostIdRetries");
             }
+            return;
+          }
+          setOnlineJoinControlsDisabled(false);
+          setNetBadge(t("netNetworkIssueBadge"));
+          if (isResume || (state && state.mode === "online")) {
+            handleNetworkLost(t("netProblemRetry", { type: err?.type || "unknown" }));
+          } else {
+            hostAttemptCancelled = true;
+            try { peer.destroy(); } catch {}
+            if (Net.peer === peer) Net.peer = null;
+            el("netErr").textContent = `${t("netErrorPrefix")} ${err?.message || err?.type || "unknown"}`;
           }
         });
       }
@@ -4083,35 +4312,54 @@
           handlePeerMissing();
           return;
         }
+        const ice = buildIceConfig();
+        if (ice.invalidTurnUrl) {
+          setOnlineJoinControlsDisabled(false);
+          setNetBadge(t("netErrorBadge"));
+          el("netErr").textContent = t("errInvalidTurnUrl");
+          return;
+        }
         clearTimeout(Net.reconnectTimer);
         clearGuestConnectTimer();
         try {
-          Net.conns.forEach(c => c.close());
+          Net.conns.forEach(c => { try { c.close(); } catch {} });
           Net.conns.clear();
-          if (Net.peer) Net.peer.destroy();
         } catch {}
+        if (Net.peer) {
+          try { Net.peer.destroy(); } catch {}
+        }
 
         Net.userLeftExplicitly = false;
         Net.isHost = false;
         Net.roomCode = code;
         Net.connected = false;
         let attemptCancelled = false;
-        setNetBadge("🟡 Connecting via STUN/TURN...");
+        let connOpened = false;
+        setNetBadge(t("netConnecting"));
         if (!isResume) setOnlineJoinControlsDisabled(true);
 
-        const peer = new Peer(undefined, { debug: 1, config: buildIceConfig() });
+        let peer;
+        try {
+          peer = new Peer(undefined, { debug: 1, config: ice.config });
+        } catch (err) {
+          Net.peer = null;
+          setOnlineJoinControlsDisabled(false);
+          setNetBadge(t("netErrorBadge"));
+          el("netErr").textContent = t("netReachError", { code, err: err?.message || err });
+          return;
+        }
         Net.peer = peer;
 
         Net.guestConnectTimer = setTimeout(() => {
           Net.guestConnectTimer = null;
           if (attemptCancelled || Net.userLeftExplicitly || Net.connected || Net.peer !== peer) return;
           attemptCancelled = true;
-          try {
-            const pendingConn = Net.conns.get("host");
-            if (pendingConn) pendingConn.close();
-            Net.conns.clear();
-            peer.destroy();
-          } catch {}
+          const pendingConn = Net.conns.get("host");
+          if (pendingConn) {
+            try { pendingConn.close(); } catch {}
+          }
+          Net.conns.clear();
+          try { peer.destroy(); } catch {}
           if (Net.peer === peer) Net.peer = null;
           setOnlineJoinControlsDisabled(false);
           setNetBadge(t("netTimeoutBadge"));
@@ -4125,21 +4373,34 @@
 
         peer.on("open", () => {
           if (attemptCancelled || Net.peer !== peer) return;
-          const conn = peer.connect(`swamiverse-ac-${code}`, { reliable: true });
+          let conn;
+          try {
+            conn = peer.connect(`swamiverse-ac-${code}`, { reliable: true });
+          } catch (err) {
+            attemptCancelled = true;
+            clearGuestConnectTimer();
+            try { peer.destroy(); } catch {}
+            if (Net.peer === peer) Net.peer = null;
+            setOnlineJoinControlsDisabled(false);
+            setNetBadge(t("netErrorBadge"));
+            el("netErr").textContent = t("netReachError", { code, err: err?.message || err });
+            return;
+          }
           Net.conns.set("host", conn);
 
           conn.on("open", () => {
             if (attemptCancelled || Net.peer !== peer) return;
+            connOpened = true;
             clearGuestConnectTimer();
             setOnlineJoinControlsDisabled(false);
             Net.connected = true;
             Net.reconnectAttempts = 0;
             Net.lastHostPong = Date.now();
-            setNetBadge("🟢 Connected to Host");
+            setNetBadge(t("netConnectedHost"));
             conn.send({
               type: "HELLO",
-              name: el("netPlayerName").value.trim() || "Player",
-              token: el("netPlayerToken").value,
+              name: el("netPlayerName").value.trim().slice(0, 16) || "Player",
+              token: isValidTokenId(el("netPlayerToken").value) ? el("netPlayerToken").value : TOKEN_KEYS[0],
               playerToken: Net.myToken
             });
             startHeartbeat();
@@ -4153,7 +4414,7 @@
             if (attemptCancelled || Net.peer !== peer) return;
             clearGuestConnectTimer();
             setOnlineJoinControlsDisabled(false);
-            if (!Net.userLeftExplicitly) {
+            if (!Net.userLeftExplicitly && connOpened) {
               handleNetworkLost(t("netHostCut"));
             }
           });
@@ -4176,14 +4437,21 @@
           if (attemptCancelled || Net.peer !== peer) return;
           clearGuestConnectTimer();
           setOnlineJoinControlsDisabled(false);
+          if (err && err.type === "peer-unavailable") {
+            attemptCancelled = true;
+            leaveOnlineRoomCleanly({ keepErr: true });
+            el("netErr").textContent = t("errRoomNotFound", { code });
+            setNetBadge(t("netErrorBadge"));
+            return;
+          }
           if (isResume || (state && state.mode === "online")) {
             handleNetworkLost(t("netRetryingRoom", { code }));
           } else {
             attemptCancelled = true;
             try { peer.destroy(); } catch {}
             if (Net.peer === peer) Net.peer = null;
-            el("netErr").textContent = `Could not reach room ${code}: ${err.message || err.type}`;
-            setNetBadge("🔴 Error");
+            el("netErr").textContent = t("netReachError", { code, err: err?.message || err?.type || "unknown" });
+            setNetBadge(t("netErrorBadge"));
           }
         });
       }
@@ -4199,6 +4467,7 @@
                 Net.lobbySlots[sid].connected = true;
                 hostBroadcast({ type: "LOBBY_SYNC", slots: Net.lobbySlots, roomCode: Net.roomCode });
                 renderOnlineLobby();
+                if (state && state.mode === "online") renderGame();
               }
             }
           }
@@ -4207,12 +4476,22 @@
         }
 
         if (msg.type === "HELLO") {
-          let existingSlot = Object.values(Net.lobbySlots).find(s => s.playerToken === msg.playerToken);
+          const cleanToken = typeof msg.playerToken === "string" ? msg.playerToken.trim() : "";
+          if (cleanToken.length < 4 || cleanToken.length > 64) {
+            try { conn.send({ type: "ERR", message: t("errInvalidToken") }); } catch {}
+            return;
+          }
+          const existingSlot = Object.values(Net.lobbySlots).find(s => !s.isHost && s.playerToken === cleanToken);
           if (existingSlot) {
+            const oldConn = Net.conns.get(existingSlot.seatId);
+            if (oldConn && oldConn !== conn) {
+              try { oldConn.close(); } catch {}
+            }
             existingSlot.connected = true;
             existingSlot.lastSeen = Date.now();
-            existingSlot.name = String(msg.name || existingSlot.name).slice(0, 16);
-            existingSlot.token = TOKENS[msg.token] ? msg.token : existingSlot.token;
+            const trimmedRejoinName = String(msg.name ?? "").trim().slice(0, 16);
+            if (trimmedRejoinName) existingSlot.name = trimmedRejoinName;
+            existingSlot.token = isValidTokenId(msg.token) ? msg.token : existingSlot.token;
             Net.conns.set(existingSlot.seatId, conn);
 
             if (state && state.mode === "online" && state.players[existingSlot.seatId]) {
@@ -4234,21 +4513,22 @@
           }
 
           if (state && state.mode === "online") {
-            conn.send({ type: "ERR", message: "Match already started." });
+            try { conn.send({ type: "ERR", message: t("errMatchStarted") }); } catch {}
             return;
           }
 
           const freeSeat = SEAT_ORDER.find(sid => !Net.lobbySlots[sid]);
           if (!freeSeat) {
-            conn.send({ type: "ERR", message: "Room is full (4/4)." });
+            try { conn.send({ type: "ERR", message: t("errRoomFull") }); } catch {}
             return;
           }
 
+          const trimmedName = String(msg.name ?? "").trim().slice(0, 16);
           Net.lobbySlots[freeSeat] = {
             seatId: freeSeat,
-            name: String(msg.name || SEATS[freeSeat].en).slice(0, 16),
-            token: TOKENS[msg.token] ? msg.token : "rallu",
-            playerToken: msg.playerToken,
+            name: trimmedName || seatName(freeSeat),
+            token: isValidTokenId(msg.token) ? msg.token : "rallu",
+            playerToken: cleanToken,
             isHost: false,
             connected: true,
             lastSeen: Date.now()
@@ -4261,9 +4541,18 @@
           return;
         }
 
-        if (!state || state.mode !== "online" || isAnimating || state.phase === "ended") return;
+        if (!state || state.mode !== "online" || state.phase === "ended") return;
         const senderSeat = [...Net.conns.entries()].find(([, c]) => c === conn)?.[0];
-        if (!senderSeat || curPlayer().id !== senderSeat) return;
+        if (!senderSeat) return;
+
+        if (isAnimating) {
+          if (msg.type === "REQ_THROW" || msg.type === "REQ_RELEASE" || msg.type === "REQ_MOVE") {
+            Net.pendingGuestReq = { senderSeat, msg };
+          }
+          return;
+        }
+
+        if (curPlayer().id !== senderSeat) return;
 
         if (msg.type === "REQ_THROW" && state.phase === "await_throw") {
           hostRunOnlineThrow();
@@ -4288,22 +4577,27 @@
         }
 
         if (msg.type === "ERR") {
-          el("netErr").textContent = msg.message;
+          const errText = String(msg.message || t("errRejectedGeneric"));
+          leaveOnlineRoomCleanly({ keepErr: true });
+          el("netErr").textContent = errText;
+          setNetBadge(t("netRejectedBadge"));
           return;
         }
 
         if (msg.type === "WELCOME") {
+          if (!isValidSeatId(msg.seatId) || !isValidLobbySlots(msg.slots) || typeof msg.roomCode !== "string") return;
           Net.mySeatId = msg.seatId;
-          Net.roomCode = msg.roomCode;
+          Net.roomCode = sanitizeRoomCode(msg.roomCode) || Net.roomCode;
           Net.lobbySlots = msg.slots;
           Net.connected = true;
           saveOnlineSession();
           renderOnlineLobby();
-          updateLiveNetBar("ok", `🟢 Connected to Room ${Net.roomCode} (${seatName(Net.mySeatId)})`, false);
+          updateLiveNetBar("ok", `🟢 ${t("netConnectedRoom")} ${Net.roomCode} (${seatName(Net.mySeatId)})`, false);
           return;
         }
 
         if (msg.type === "LOBBY_SYNC") {
+          if (!isValidLobbySlots(msg.slots)) return;
           Net.lobbySlots = msg.slots;
           saveOnlineSession();
           renderOnlineLobby();
@@ -4312,6 +4606,7 @@
         }
 
         if (msg.type === "START_MATCH" || msg.type === "STATE_SYNC") {
+          if (!isValidGameState(msg.state)) return;
           stopAllTimers();
           selectedCoinId = null;
           el("modalWinner").classList.remove("open");
@@ -4320,13 +4615,20 @@
           buildMugguGrid();
           showScreen("game");
           el("cowrieArena").className = `cowrie-arena ${SURFACES[state.surface].css}`;
-          ensureCowrieNodes(state.lastThrow?.shells || [1, 0, 1, 0]);
-          updateLiveNetBar("ok", `🟢 Synced • Room ${Net.roomCode}`, false);
+          ensureCowrieNodes(Array.isArray(state.lastThrow?.shells) ? state.lastThrow.shells : [1, 0, 1, 0]);
+          updateLiveNetBar("ok", `🟢 ${t("netSyncedRoom")} ${Net.roomCode}`, false);
           renderGame();
           return;
         }
 
         if (msg.type === "NET_THROW") {
+          if (!isValidGameState(msg.nextState) || !Array.isArray(msg.shells) || msg.shells.length !== 4) return;
+          if (!state || state.mode !== "online") {
+            state = msg.nextState;
+            saveOnlineSession();
+            renderGame();
+            return;
+          }
           isAnimating = true;
           renderGame();
           runCowriePhysicsThrow(state.surface, () => {
@@ -4339,24 +4641,45 @@
         }
 
         if (msg.type === "NET_RELEASE") {
-          playReleaseAnimation(() => {
+          if (!isValidGameState(msg.nextState)) return;
+          const applyNext = () => {
             state = msg.nextState;
             saveOnlineSession();
             renderGame();
-          });
+          };
+          if (!playReleaseAnimation(applyNext)) applyNext();
           return;
         }
 
         if (msg.type === "NET_MOVE") {
-          playMoveAnimation(msg.coinId, () => {
+          if (!isValidGameState(msg.nextState) || typeof msg.coinId !== "string") return;
+          const applyNext = () => {
             state = msg.nextState;
             saveOnlineSession();
             renderGame();
-          });
+          };
+          if (!playMoveAnimation(msg.coinId, applyNext)) applyNext();
+        }
+      }
+
+      function drainPendingGuestReq() {
+        if (!Net.isHost || !Net.pendingGuestReq) return;
+        const pending = Net.pendingGuestReq;
+        Net.pendingGuestReq = null;
+        if (!state || state.mode !== "online" || isAnimating || state.phase === "ended") return;
+        if (!pending.senderSeat || curPlayer().id !== pending.senderSeat) return;
+        const pm = pending.msg;
+        if (pm.type === "REQ_THROW" && state.phase === "await_throw") {
+          hostRunOnlineThrow();
+        } else if (pm.type === "REQ_RELEASE" && state.phase === "await_move") {
+          if (getLegalActions().canRelease > 0) hostRunOnlineRelease();
+        } else if (pm.type === "REQ_MOVE" && state.phase === "await_move") {
+          if (getLegalActions().moves.some(m => m.coinId === pm.coinId)) hostRunOnlineMove(pm.coinId);
         }
       }
 
       function startOnlineMatchAsHost() {
+        if (!Net.isHost) return;
         const size = Number(el("netBoardSize").value);
         const fillBots = el("netFillBots").checked;
         const draft = {};
@@ -4373,7 +4696,7 @@
 
         const activeN = SEAT_ORDER.filter(s => draft[s].mode !== "off").length;
         if (activeN < 2) {
-          el("netErr").textContent = "Need at least 2 players (or check Fill empty seats with AI Bots).";
+          el("netErr").textContent = t("errNeedTwoPlayers");
           return;
         }
 
@@ -4388,7 +4711,7 @@
         ensureCowrieNodes([1, 0, 1, 0]);
         renderGame();
         hostBroadcast({ type: "START_MATCH", state });
-        updateLiveNetBar("ok", `🟢 Room ${Net.roomCode} • Match Live`, false);
+        updateLiveNetBar("ok", `🟢 ${t("netOnlineRoomPrefix")} ${Net.roomCode} • ${t("netMatchLive")}`, false);
         scheduleBot();
       }
 
@@ -4414,6 +4737,7 @@
             selectedCoinId = legal.moves[0].coinId;
           }
           renderGame();
+          drainPendingGuestReq();
           scheduleBot();
         }, shells);
       }
@@ -4442,12 +4766,14 @@
         state = prev;
 
         hostBroadcast({ type: "NET_RELEASE", nextState });
-        playReleaseAnimation(() => {
+        const finishHostRel = () => {
           state = nextState;
           saveOnlineSession();
           renderGame();
+          drainPendingGuestReq();
           scheduleBot();
-        });
+        };
+        if (!playReleaseAnimation(finishHostRel)) finishHostRel();
       }
 
       function hostRunOnlineMove(coinId) {
@@ -4485,12 +4811,14 @@
         state = prev;
 
         hostBroadcast({ type: "NET_MOVE", coinId, nextState });
-        playMoveAnimation(coinId, () => {
+        const finishHostMove = () => {
           state = nextState;
           saveOnlineSession();
           renderGame();
+          drainPendingGuestReq();
           scheduleBot();
-        });
+        };
+        if (!playMoveAnimation(coinId, finishHostMove, true)) finishHostMove();
       }
 
       function renderOnlineLobby() {
@@ -4506,7 +4834,7 @@
         el("lobbyRoomCode").textContent = Net.roomCode;
         el("lobbyHostOpts").style.display = Net.isHost ? "block" : "none";
 
-        const slots = Object.values(Net.lobbySlots);
+        const slots = isValidLobbySlots(Net.lobbySlots) ? Object.values(Net.lobbySlots) : [];
         el("lobbyRoster").innerHTML = slots.map(s => `
           <div class="rule-toggle" style="margin-bottom:6px;">
             <div style="display:flex;align-items:center;gap:8px;">
@@ -4514,11 +4842,11 @@
               <div>
                 <strong>${esc(s.name)} (${seatName(s.seatId)})</strong>
                 <div style="font-size:0.75rem;color:var(--chalk-soft);">
-                  ${tokenName(s.token)} • ${s.connected ? "🟢 Connected" : "🟡 Reconnecting..."} ${s.isHost ? "• Host" : ""}
+                  ${tokenName(s.token)} • ${s.connected ? t("lobbyConnected") : t("lobbyReconnecting")} ${s.isHost ? `• ${t("lobbyHost")}` : ""}
                 </div>
               </div>
             </div>
-            <span style="font-size:0.78rem;color:var(--gold);">${s.seatId === Net.mySeatId ? "You" : ""}</span>
+            <span style="font-size:0.78rem;color:var(--gold);">${s.seatId === Net.mySeatId ? t("lobbyYou") : ""}</span>
           </div>
         `).join("");
 
@@ -4535,14 +4863,20 @@
         const savedOnline = safeReadJSON(ONLINE_SAVE_KEY);
         const savedLocal = safeReadJSON(LOCAL_SAVE_KEY);
 
-        if (savedOnline && savedOnline.roomCode && !Net.roomCode) {
-          strip.classList.add("show");
-          el("resumeTitle").textContent = `${t("resumeOnlineTitle")} ${savedOnline.roomCode}`;
-          el("resumeDesc").textContent = savedOnline.state
-            ? `${savedOnline.isHost ? "Host" : "Guest"} • Turn #${savedOnline.state.turnNumber} • ${t("resumeOnlineActive")}`
-            : `Room ${savedOnline.roomCode} (${savedOnline.isHost ? "Host" : "Guest"}) • ${t("resumeOnlineLobby")}`;
-          strip.dataset.resumeKind = "online";
-          return;
+        if (savedOnline && savedOnline.roomCode) {
+          const isExpired = (Date.now() - (savedOnline.savedAt || 0)) >= ONLINE_RESUME_TTL_MS;
+          if (isExpired) {
+            clearOnlineSession();
+          } else if (!Net.roomCode) {
+            const roleLbl = savedOnline.isHost ? t("lobbyHost") : t("lobbyGuest");
+            strip.classList.add("show");
+            el("resumeTitle").textContent = `${t("resumeOnlineTitle")} ${savedOnline.roomCode}`;
+            el("resumeDesc").textContent = savedOnline.state
+              ? `${roleLbl} • ${t("turnWord")} #${savedOnline.state.turnNumber} • ${t("resumeOnlineActive")}`
+              : `${t("netOnlineRoomPrefix")} ${savedOnline.roomCode} (${roleLbl}) • ${t("resumeOnlineLobby")}`;
+            strip.dataset.resumeKind = "online";
+            return;
+          }
         }
 
         if (savedLocal && savedLocal.phase !== "ended" && MODES[savedLocal.size] && savedLocal.players && Array.isArray(savedLocal.activeOrder) && !state) {
@@ -4558,7 +4892,7 @@
 
       function resumeSavedOnlineSession(saved) {
         el("netPlayerName").value = saved.name || "Player";
-        if (TOKENS[saved.token]) {
+        if (isValidTokenId(saved.token)) {
           el("netPlayerToken").value = saved.token;
           el("netTokenPreview").innerHTML = TOKENS[saved.token].svg();
         }
@@ -4910,7 +5244,7 @@
         preview.style.borderColor = SEATS[p.id].color;
         preview.innerHTML = TOKENS[p.token].svg();
         el("turnPlayerTitle").textContent = `${p.name} (${seatName(p.id)})`;
-        el("modeTag").textContent = `${modeLabel(cfg)} • ${state.mode === "online" ? `Online (${Net.roomCode})` : `${cfg.coinsPerPlayer} ${t("coinsUnit")}`}`;
+        el("modeTag").textContent = `${modeLabel(cfg)} • ${state.mode === "online" ? `${t("onlineModeTag")} (${Net.roomCode || ""})` : `${cfg.coinsPerPlayer} ${t("coinsUnit")}`}`;
 
         if (state.mode === "online" && !Net.isHost && !Net.connected) {
           el("turnSubText").textContent = t("turnSubOffline");
@@ -5054,7 +5388,7 @@
           tile.className = `score-tile ${pid === p.id && state.phase !== "ended" ? "active" : ""}`;
           tile.innerHTML = `
             <div class="score-head">
-              <span style="color:${SEATS[pid].color}">${netDot} ${esc(po.name)} ${(state.mode === "online" && pid === Net.mySeatId) ? "(You)" : ""}</span>
+              <span style="color:${SEATS[pid].color}">${netDot} ${esc(po.name)} ${(state.mode === "online" && pid === Net.mySeatId) ? `(${t("lobbyYou")})` : ""}</span>
               <span>${finN}/${cfg.coinsPerPlayer} ★</span>
             </div>
             <div class="score-meta">
@@ -5067,10 +5401,12 @@
 
         el("logBox").innerHTML = state.logs.map(l => `<div class="log-line">${esc(l)}</div>`).join("");
 
-        if (state.mode === "online" && Net.connected) {
+        if (state.mode === "online") {
           const offlineTurn = Net.isHost && state.phase !== "ended" && p.mode === "human" &&
             p.id !== Net.mySeatId && Net.lobbySlots[p.id] && !Net.lobbySlots[p.id].connected;
           el("btnHostBotTakeover").style.display = offlineTurn ? "inline-flex" : "none";
+        } else {
+          el("btnHostBotTakeover").style.display = "none";
         }
 
         if (!isAnimating && state.phase === "ended" && state.winnerId) {
@@ -5163,6 +5499,9 @@
           return;
         }
         el("setupErr").textContent = "";
+        if (Net.roomCode || Net.peer || (state && state.mode === "online")) {
+          leaveOnlineRoomCleanly({ silent: true });
+        }
         stopAllTimers();
         selectedCoinId = null;
         el("modalWinner").classList.remove("open");
@@ -5651,41 +5990,57 @@
       }
 
       el("btnCreateOnlineRoom").addEventListener("click", () => openHostPeer(genRoomCode(), false));
+      let copyCodeTimer = null;
+      let copyLinkTimer = null;
+
+      function buildInviteLink(roomCode) {
+        try {
+          const u = new URL(window.location.href);
+          u.hash = "";
+          u.searchParams.set("room", roomCode);
+          return u.toString();
+        } catch {
+          const base = String(window.location.href || "").split("#")[0].split("?")[0];
+          return `${base}?room=${encodeURIComponent(roomCode)}`;
+        }
+      }
+
+      el("netJoinCode").addEventListener("input", () => {
+        el("netJoinCode").value = sanitizeRoomCode(el("netJoinCode").value);
+      });
       el("btnJoinOnlineRoom").addEventListener("click", () => {
-        const code = el("netJoinCode").value.trim().toUpperCase();
-        if (code.length < 4) { el("netErr").textContent = "Enter a valid Room Code."; return; }
+        const code = sanitizeRoomCode(el("netJoinCode").value);
+        el("netJoinCode").value = code;
+        if (!ROOM_CODE_RE.test(code)) { el("netErr").textContent = t("errInvalidRoomCode"); return; }
         connectGuestPeer(code, false);
       });
       el("btnStartOnlineMatch").addEventListener("click", startOnlineMatchAsHost);
-      el("btnLeaveOnlineRoom").addEventListener("click", leaveOnlineRoomCleanly);
+      el("btnLeaveOnlineRoom").addEventListener("click", () => leaveOnlineRoomCleanly());
       el("netFillBots").addEventListener("change", renderOnlineLobby);
 
       el("btnCopyRoomCode").addEventListener("click", () => {
         if (!Net.roomCode) return;
         const btn = el("btnCopyRoomCode");
-        if (!navigator.clipboard?.writeText) { btn.textContent = t("copyManual"); setTimeout(() => { btn.textContent = t("btnCopyCode"); }, 1400); return; }
-        navigator.clipboard.writeText(Net.roomCode).then(() => {
-          btn.textContent = t("copiedOk");
-          setTimeout(() => { btn.textContent = t("btnCopyCode"); }, 1400);
-        }).catch(() => {
-          btn.textContent = t("copyManual");
-          setTimeout(() => { btn.textContent = t("btnCopyCode"); }, 1400);
-        });
+        const flash = label => {
+          btn.textContent = label;
+          clearTimeout(copyCodeTimer);
+          copyCodeTimer = setTimeout(() => { btn.textContent = t("btnCopyCode"); }, 1400);
+        };
+        if (!navigator.clipboard?.writeText) { flash(t("copyManual")); return; }
+        navigator.clipboard.writeText(Net.roomCode).then(() => flash(t("copiedOk"))).catch(() => flash(t("copyManual")));
       });
 
       el("btnCopyInviteLink").addEventListener("click", () => {
         if (!Net.roomCode) return;
         const btn = el("btnCopyInviteLink");
-        const base = window.location.href.split("?")[0];
-        const link = `${base}?room=${Net.roomCode}`;
-        if (!navigator.clipboard?.writeText) { btn.textContent = t("copyManual"); setTimeout(() => { btn.textContent = t("btnCopyLink"); }, 1400); return; }
-        navigator.clipboard.writeText(link).then(() => {
-          btn.textContent = t("copiedLinkOk");
-          setTimeout(() => { btn.textContent = t("btnCopyLink"); }, 1400);
-        }).catch(() => {
-          btn.textContent = t("copyManual");
-          setTimeout(() => { btn.textContent = t("btnCopyLink"); }, 1400);
-        });
+        const link = buildInviteLink(Net.roomCode);
+        const flash = label => {
+          btn.textContent = label;
+          clearTimeout(copyLinkTimer);
+          copyLinkTimer = setTimeout(() => { btn.textContent = t("btnCopyLink"); }, 1400);
+        };
+        if (!navigator.clipboard?.writeText) { flash(t("copyManual")); return; }
+        navigator.clipboard.writeText(link).then(() => flash(t("copiedLinkOk"))).catch(() => flash(t("copyManual")));
       });
 
       document.addEventListener("keydown", e => {
@@ -5716,6 +6071,7 @@
       initTheme();
       initHaptics();
       initBotDifficulty();
+      initAutoRejoin();
       populateNetTokenSelect();
       document.addEventListener("visibilitychange", syncTurnTimer);
       renderSetupRows();
@@ -5724,12 +6080,12 @@
 
       const urlRoom = new URLSearchParams(window.location.search).get("room");
       if (urlRoom) {
-        el("netJoinCode").value = urlRoom.toUpperCase().slice(0, 6);
+        el("netJoinCode").value = sanitizeRoomCode(urlRoom);
         showScreen("online");
         if (typeof Peer === "undefined") handlePeerMissing();
       } else if (typeof Peer !== "undefined") {
         const savedOnline = safeReadJSON(ONLINE_SAVE_KEY);
-        if (savedOnline && savedOnline.roomCode && (Date.now() - (savedOnline.savedAt || 0) < 2 * 60 * 60 * 1000)) {
+        if (savedOnline && savedOnline.roomCode && (Date.now() - (savedOnline.savedAt || 0) < ONLINE_RESUME_TTL_MS)) {
           if (isAutoRejoinEnabled() && savedOnline.state && savedOnline.state.phase !== "ended") {
             window.addEventListener("load", () => resumeSavedOnlineSession(savedOnline));
           }
@@ -5749,6 +6105,7 @@
           getLegalActions, applyThrow, resolveCuts, advanceTurn, chooseBotAction,
           isKeyThreatened, getThreatRisk, formatDuration, ensureStats, handlePeerMissing, triggerHaptic,
           buildResultCardData, showCallout, triggerBoardShake,
+          buildIceConfig, buildInviteLink, sanitizeRoomCode, isValidLobbySlots, isValidGameState, leaveOnlineRoomCleanly,
           applyLang, t, startNewMatch,
           getCurrentLang: () => currentLang,
           getState: () => state,
