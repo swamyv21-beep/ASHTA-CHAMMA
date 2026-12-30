@@ -50,8 +50,6 @@
       --chalk: #fbf7ec;
       --chalk-soft: rgba(251, 247, 236, 0.78);
       --chalk-dim: rgba(251, 247, 236, 0.28);
-      --chalk-line: rgba(251, 247, 236, 0.82);
-      --chalk-dash: rgba(251, 247, 236, 0.5);
       --chalk-inset: rgba(251, 247, 236, 0.42);
       --chalk-faint: rgba(251, 247, 236, 0.14);
       --gold: #f5c25b;
@@ -88,8 +86,6 @@
       --chalk: #eef2f6;
       --chalk-soft: rgba(226, 232, 240, 0.74);
       --chalk-dim: rgba(148, 163, 184, 0.28);
-      --chalk-line: rgba(226, 232, 240, 0.62);
-      --chalk-dash: rgba(226, 232, 240, 0.36);
       --chalk-inset: rgba(226, 232, 240, 0.28);
       --chalk-faint: rgba(148, 163, 184, 0.16);
       --gold: #f5c25b;
@@ -700,14 +696,39 @@
     }
 
     .muggu-grid {
+      position: relative;
       display: grid;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border: 3px solid var(--chalk);
-      outline: 2px dashed var(--chalk-dash);
-      outline-offset: 5px;
-      background: var(--grid-bg);
-      box-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
+      border: 0;
+      outline: none;
+      color: var(--chalk);
+      background-color: var(--grid-bg);
+      background-image:
+        radial-gradient(circle at 17% 23%, var(--chalk-faint) 0 0.8px, transparent 1.2px),
+        radial-gradient(circle at 73% 61%, var(--chalk-faint) 0 0.7px, transparent 1.1px),
+        radial-gradient(circle at 41% 83%, var(--chalk-faint) 0 0.9px, transparent 1.3px),
+        radial-gradient(circle at 86% 19%, var(--chalk-faint) 0 0.7px, transparent 1.1px);
+      background-size: 38px 38px, 47px 47px, 53px 53px, 41px 41px;
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.42);
+    }
+
+    .muggu-chalk-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+      color: var(--chalk);
+    }
+
+    .muggu-chalk-svg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
     }
 
     .muggu-grid.size-5 { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); }
@@ -715,28 +736,14 @@
 
     .cell {
       position: relative;
-      border: 1.5px solid var(--chalk-line);
-      box-shadow: inset 0 0 0 1px var(--chalk-faint);
+      border: 0;
+      box-shadow: none;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 2px;
       user-select: none;
       transition: background-color 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    .cell::before {
-      content: "";
-      position: absolute;
-      top: -3.5px;
-      left: -3.5px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--chalk);
-      box-shadow: 0 0 2px rgba(255,255,255,0.8);
-      pointer-events: none;
-      z-index: 1;
     }
 
     .cell.start-red    { background-color: rgba(229, 57, 53, 0.24); }
@@ -755,7 +762,8 @@
       width: calc(100% - 4px);
       height: calc(100% - 4px);
       pointer-events: none;
-      opacity: 0.85;
+      color: var(--chalk);
+      opacity: 0.92;
       z-index: 0;
     }
 
@@ -1361,6 +1369,16 @@
       <radialGradient id="gradCowrieClosed" cx="34%" cy="28%" r="75%">
         <stop offset="0%" stop-color="#faeed6"/><stop offset="35%" stop-color="#d9a86c"/><stop offset="75%" stop-color="#9a5c28"/><stop offset="100%" stop-color="#592e0e"/>
       </radialGradient>
+      <filter id="chalkPowder" x="-6%" y="-6%" width="112%" height="112%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.065 0.085" numOctaves="2" seed="7" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.65" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="chalkGrain" x="-6%" y="-6%" width="112%" height="112%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.48" numOctaves="2" seed="19" result="specks"/>
+        <feColorMatrix in="specks" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.9 -0.78" result="mask"/>
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="grainy"/>
+        <feDisplacementMap in="grainy" in2="specks" scale="1.15" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
     </defs>
   </svg>
 
@@ -5094,24 +5112,150 @@
         });
       }
 
+      function createSeededRng(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let tVal = Math.imul(a ^ (a >>> 15), 1 | a);
+          tVal = (tVal + Math.imul(tVal ^ (tVal >>> 7), 61 | tVal)) ^ tVal;
+          return ((tVal ^ (tVal >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function wobbleChalkPath(x1, y1, x2, y2, segs, amp, rng) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        let d = `M ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+        for (let i = 0; i < segs; i++) {
+          const t0 = i / segs;
+          const t1 = (i + 1) / segs;
+          const tm = (t0 + t1) * 0.5;
+          const endJitter = i === segs - 1 ? 0 : (rng() - 0.5) * amp * 1.1;
+          const midJitter = (rng() - 0.5) * amp * 2.1;
+          const mx = x1 + dx * tm + nx * midJitter;
+          const my = y1 + dy * tm + ny * midJitter;
+          const ex = x1 + dx * t1 + nx * endJitter;
+          const ey = y1 + dy * t1 + ny * endJitter;
+          d += ` Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        }
+        return d;
+      }
+
+      function buildMugguChalkSVG(size) {
+        const rng = createSeededRng(size === 7 ? 7077 : 5055);
+        const step = 500 / size;
+        const innerW = size === 7 ? 3.1 : 3.6;
+        const outerW = size === 7 ? 4.8 : 5.2;
+        const segs = size === 7 ? 7 : 6;
+        const halos = [];
+        const cores = [];
+        const grains = [];
+        const dust = [];
+        const dots = [];
+
+        function sprinkleLine(x1, y1, x2, y2, count, spread) {
+          for (let i = 0; i < count; i++) {
+            const u = rng();
+            const off = (rng() - 0.5) * 2 * spread;
+            const isHoriz = Math.abs(x2 - x1) > Math.abs(y2 - y1);
+            const px = x1 + (x2 - x1) * u + (isHoriz ? (rng() - 0.5) * 2 : off);
+            const py = y1 + (y2 - y1) * u + (isHoriz ? off : (rng() - 0.5) * 2);
+            const r = (0.55 + rng() * 1.0).toFixed(2);
+            const op = (0.2 + rng() * 0.45).toFixed(2);
+            dust.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" opacity="${op}"/>`);
+          }
+        }
+
+        function addStroke(x1, y1, x2, y2, isOuter) {
+          const w = isOuter ? outerW : innerW;
+          const haloW = isOuter ? 10.5 : 8.2;
+          const haloOp = isOuter ? "0.19" : "0.15";
+          const amp = isOuter ? 1.55 : 1.35;
+          const p = wobbleChalkPath(x1, y1, x2, y2, segs, amp, rng);
+          const dash = `${(8 + rng() * 7).toFixed(0)} ${(3 + rng() * 3).toFixed(0)} ${(4 + rng() * 5).toFixed(0)} ${(2 + rng() * 2.5).toFixed(0)}`;
+          halos.push(`<path d="${p}" stroke-width="${haloW}" opacity="${haloOp}"/>`);
+          cores.push(`<path d="${p}" stroke-width="${w}" opacity="${(0.88 + rng() * 0.08).toFixed(2)}"/>`);
+          grains.push(`<path d="${p}" stroke-width="${(w * 0.62).toFixed(2)}" stroke-dasharray="${dash}" opacity="${(0.45 + rng() * 0.2).toFixed(2)}"/>`);
+          sprinkleLine(x1, y1, x2, y2, isOuter ? 18 : (size === 7 ? 10 : 12), isOuter ? 5.2 : 4.2);
+        }
+
+        // Outer hand-dotted muggu border replacing sterile CSS dashed outline
+        const pad = 10;
+        const borderEdges = [
+          [-pad, -pad, 500 + pad, -pad],
+          [500 + pad, -pad, 500 + pad, 500 + pad],
+          [500 + pad, 500 + pad, -pad, 500 + pad],
+          [-pad, 500 + pad, -pad, -pad]
+        ];
+        borderEdges.forEach(([x1, y1, x2, y2]) => {
+          const p = wobbleChalkPath(x1, y1, x2, y2, 7, 1.3, rng);
+          const dash = `${(7 + rng() * 4).toFixed(0)} ${(5 + rng() * 3).toFixed(0)} ${(3 + rng() * 5).toFixed(0)} ${(4 + rng() * 3).toFixed(0)}`;
+          halos.push(`<path d="${p}" stroke-width="5.2" stroke-dasharray="${dash}" opacity="0.14"/>`);
+          cores.push(`<path d="${p}" stroke-width="2.1" stroke-dasharray="${dash}" opacity="0.62"/>`);
+        });
+
+        // Horizontal and vertical grid lines (outer edges + internal dividers)
+        for (let i = 0; i <= size; i++) {
+          const pos = i * step;
+          const isOuter = i === 0 || i === size;
+          addStroke(0, pos, 500, pos, isOuter);
+          addStroke(pos, 0, pos, 500, isOuter);
+        }
+
+        // All (N+1)x(N+1) intersection dots (chukkalu) including outer right & bottom edges
+        for (let r = 0; r <= size; r++) {
+          for (let c = 0; c <= size; c++) {
+            const cx = c * step + (rng() - 0.5) * 1.1;
+            const cy = r * step + (rng() - 0.5) * 1.1;
+            const isCorner = (r === 0 || r === size) && (c === 0 || c === size);
+            const dotR = (isCorner ? 4.4 : 3.5) + rng() * 0.9;
+            const haloR = dotR + 2.6 + rng() * 0.9;
+            dots.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${haloR.toFixed(1)}" opacity="0.19"/>`);
+            dots.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${dotR.toFixed(1)}" opacity="${(0.9 + rng() * 0.08).toFixed(2)}"/>`);
+          }
+        }
+
+        return `<svg viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden="true">` +
+          `<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" filter="url(#chalkPowder)">${halos.join("")}${cores.join("")}</g>` +
+          `<g fill="none" stroke="currentColor" stroke-linecap="round" filter="url(#chalkGrain)">${grains.join("")}</g>` +
+          `<g fill="currentColor">${dust.join("")}${dots.join("")}</g>` +
+          `</svg>`;
+      }
+
       function mugguCrossSVG() {
         return `
           <svg class="chalk-art" viewBox="0 0 60 60" aria-hidden="true">
-            <line x1="6" y1="6" x2="54" y2="54" stroke="#fbf7ec" stroke-width="2.6" stroke-linecap="round"/>
-            <line x1="54" y1="6" x2="6" y2="54" stroke="#fbf7ec" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M30 8 Q38 18 52 30 Q38 42 30 52 Q22 42 8 30 Q22 18 30 8 Z" fill="none" stroke="rgba(251,247,236,0.62)" stroke-width="1.4"/>
-            <circle cx="30" cy="11" r="2.2" fill="#fbf7ec"/>
-            <circle cx="30" cy="49" r="2.2" fill="#fbf7ec"/>
-            <circle cx="11" cy="30" r="2.2" fill="#fbf7ec"/>
-            <circle cx="49" cy="30" r="2.2" fill="#fbf7ec"/>
+            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" filter="url(#chalkPowder)">
+              <line x1="6" y1="6" x2="54" y2="54" stroke-width="5.6" opacity="0.18"/>
+              <line x1="54" y1="6" x2="6" y2="54" stroke-width="5.6" opacity="0.18"/>
+              <line x1="6" y1="6" x2="54" y2="54" stroke-width="2.6" opacity="0.92"/>
+              <line x1="54" y1="6" x2="6" y2="54" stroke-width="2.6" opacity="0.92"/>
+              <path d="M30 8 Q38 18 52 30 Q38 42 30 52 Q22 42 8 30 Q22 18 30 8 Z" stroke-width="1.5" opacity="0.68"/>
+            </g>
+            <g fill="currentColor">
+              <circle cx="30" cy="11" r="3.4" opacity="0.2"/>
+              <circle cx="30" cy="49" r="3.4" opacity="0.2"/>
+              <circle cx="11" cy="30" r="3.4" opacity="0.2"/>
+              <circle cx="49" cy="30" r="3.4" opacity="0.2"/>
+              <circle cx="30" cy="11" r="2.1" opacity="0.92"/>
+              <circle cx="30" cy="49" r="2.1" opacity="0.92"/>
+              <circle cx="11" cy="30" r="2.1" opacity="0.92"/>
+              <circle cx="49" cy="30" r="2.1" opacity="0.92"/>
+            </g>
           </svg>`;
       }
 
       function mugguBhandaramSVG() {
         return `
           <svg class="chalk-art" viewBox="0 0 60 60" style="opacity:0.95;" aria-hidden="true">
-            <polygon points="30,4 37,22 56,30 37,38 30,56 23,38 4,30 23,22" fill="none" stroke="#f5c25b" stroke-width="2.2"/>
-            <polygon points="11,11 30,18 49,11 42,30 49,49 30,42 11,49 18,30" fill="none" stroke="#fbf7ec" stroke-width="1.5"/>
+            <g fill="none" stroke-linejoin="round" stroke-linecap="round" filter="url(#chalkPowder)">
+              <polygon points="11,11 30,18 49,11 42,30 49,49 30,42 11,49 18,30" stroke="currentColor" stroke-width="3.6" opacity="0.18"/>
+              <polygon points="11,11 30,18 49,11 42,30 49,49 30,42 11,49 18,30" stroke="currentColor" stroke-width="1.65" opacity="0.9"/>
+              <polygon points="30,4 37,22 56,30 37,38 30,56 23,38 4,30 23,22" stroke="#f5c25b" stroke-width="2.3"/>
+            </g>
             <circle cx="30" cy="30" r="6" fill="#d93829" stroke="#f5c25b" stroke-width="1.6"/>
           </svg>`;
       }
@@ -5121,6 +5265,12 @@
         const grid = el("mugguGrid");
         grid.className = `muggu-grid size-${cfg.size}`;
         grid.innerHTML = "";
+
+        const chalkWrap = document.createElement("div");
+        chalkWrap.className = "muggu-chalk-svg";
+        chalkWrap.setAttribute("aria-hidden", "true");
+        chalkWrap.innerHTML = buildMugguChalkSVG(cfg.size);
+        grid.appendChild(chalkWrap);
 
         for (let r = 0; r < cfg.size; r++) {
           for (let c = 0; c < cfg.size; c++) {
